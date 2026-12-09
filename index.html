@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무엇이든 될 수 있어</title>
+<meta name="claude:search" content="여자아이를 8살부터 19살까지 해마다 키우는 선택지형 도트 육성 게임. 해마다 학원, 운동, 덕질, 게임, 알바 같은 스케줄을 고르고 용돈과 피로를 관리하며 계절 이벤트에 답한다. 스무 살에 덕후, 로또, 아이돌, 소방관, 우주비행사, 과학자, 타로 마스터 등 25개 인생 루트 중 하나로 들어가 91가지 엔딩 중 하나를 본다. 어떤 인생은 20대에 끝나고 어떤 인생은 여든 살까지 이어진다. 프린세스 메이커 같은 육성 시뮬레이션을 레트로 픽셀 그래픽으로 만든 형태다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+/* VOICE: 장난스럽고 레트로한 휴대용 게임기 감성, 짧고 툭 던지는 대사
+   IDEA: 90년대 육성 시뮬레이션 카트리지를 끼운 분홍 휴대용 게임기
+   PICTURE: 계절 따라 배경이 바뀌는 도트 화면, 아이가 자라고 루트마다 옷과 소품이 바뀜
+   COLOUR and TYPE: 핫핑크 주색, 보라 보조, 금색 포인트 / Galmuri 도트 폰트
+   LAYOUT: 왼쪽 게임 화면과 스탯, 오른쪽 대화창과 선택지, 760px 이하에서 세로로 쌓기 */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3ef,#1a0f22);--ink:light-dark(#2b1631,#ffe6f1);--panel:light-dark(#fffafc,#2a1838);--line:light-dark(#2b1631,#ffb3d1);--acc:#ff3d8b;--sup:light-dark(#6a4cf0,#b3a2ff);--gold:#ffc83a;--mute:light-dark(#7a5a7f,#c7a8cf);--shell:light-dark(#ff86b6,#7d2c5e);--warn:light-dark(#e0602a,#ff9a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Galmuri11','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1100px;margin:0 auto;padding:22px max(4vw,14px) 6px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.top h1{font:700 clamp(28px,5vw,44px)/1.05 'Galmuri11',sans-serif;margin:0;color:var(--acc);text-shadow:3px 3px 0 var(--ink)}
+.top p{margin:0;color:var(--mute);font-size:14px;flex:1 1 220px}
+.tools{display:flex;gap:8px}
+.mini{min-height:40px;padding:6px 12px;font-size:14px;border:2px solid var(--ink);background:var(--panel);border-radius:6px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.mini:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.mini.red{color:var(--acc)}
+</style>
+<header class="top"><h1>무엇이든 될 수 있어</h1><p>여자아이 한 명을 8살부터 키워요. 정해진 엔딩은 없어요.</p>
+<div class="tools"><button class="mini" id="home">처음으로</button><button class="mini red" id="reset">초기화</button></div></header>
+
+<style>
+.game{max-width:1100px;margin:0 auto;padding:10px max(4vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.shell{background:var(--shell);border:3px solid var(--ink);border-radius:18px 18px 40px 18px;padding:16px;box-shadow:6px 6px 0 var(--ink)}
+.bezel{background:#2b1631;border-radius:10px;padding:12px;border:3px solid var(--ink)}
+#cv{display:block;width:100%;aspect-ratio:6/5;image-rendering:pixelated;border-radius:4px;background:#000}
+.led{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#ffd6e8;font-size:13px;margin-top:8px}
+.led b{color:var(--gold);font-weight:400}
+.sea{display:flex;gap:3px}.sea i{font-style:normal;padding:0 5px;border:1px solid #6b4a72;color:#8a6a90}
+.sea i.on{background:var(--gold);color:#2b1631;border-color:var(--gold)}
+.stats{margin-top:14px;background:var(--panel);border:3px solid var(--ink);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px}
+.st{display:grid;grid-template-columns:3.2em minmax(0,1fr) 1.8em;align-items:center;gap:6px;font-size:13px}
+.st .bar{height:10px;border:2px solid var(--ink);background:light-dark(#fff,#1a0f22)}
+.st .bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.st.k .bar i{background:var(--sup)}.st.w .bar i{background:var(--warn)}
+.st span:last-child{text-align:right}
+.stats .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);border-top:2px dashed var(--line);padding-top:8px;margin-top:4px}
+.stats .meta b{color:var(--ink);font-weight:400}
+</style>
+<main class="game">
+<section>
+ <div class="shell"><div class="bezel"><canvas id="cv" width="96" height="80"></canvas>
+ <div class="led"><span id="who">-</span><span class="sea" id="sea"></span><b id="age">-</b></div></div></div>
+ <div class="stats" id="stats"></div>
+</section>
+
+<style>
+.talk{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);border:3px solid var(--ink);border-radius:8px;padding:18px 20px;box-shadow:5px 5px 0 var(--ink);min-height:170px}
+.box .tag{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;padding:2px 8px;margin-bottom:10px}
+.box h2{font:700 clamp(22px,3.4vw,30px)/1.15 'Galmuri11',sans-serif;margin:2px 0 10px;color:var(--acc);text-wrap:balance}
+.box p{margin:0 0 8px;font-size:17px;white-space:pre-line}
+.prev{border:2px dashed var(--line);padding:8px 12px;margin-bottom:12px;font-size:15px}
+.prev p{font-size:15px;margin:0}
+.prev .big{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:2px 8px;border:2px solid var(--ink);background:light-dark(#fff,#1a0f22)}
+.chip.up{color:light-dark(#0b7a3b,#7dffb0)}.chip.dn{color:light-dark(#c2185b,#ff8fb8)}
+.ch{display:grid;gap:10px}
+.ch.two{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.btn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:48px;padding:10px 16px;background:var(--panel);border:3px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;font-size:16px;transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){background:light-dark(#fff0f6,#3a2050)}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--sup);outline-offset:3px}
+.btn small{color:var(--mute);font-size:13px;flex:none;text-align:right}
+.btn.main{background:var(--acc);color:#fff}.btn.main small{color:#ffe0ee}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.name{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.name input{font-size:16px;padding:10px 12px;border:3px solid var(--ink);border-radius:6px;background:light-dark(#fff,#1a0f22);width:12em}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.dex div{border:2px solid var(--ink);padding:6px 8px;font-size:13px;background:light-dark(#fff,#1a0f22)}
+.dex button{border:2px solid var(--ink);padding:6px 8px;font-size:13px;background:light-dark(#fff,#1a0f22);text-align:left;cursor:pointer;min-height:44px}.dex button:hover{background:light-dark(#fff0f6,#3a2050)}.dex button:focus-visible{outline:3px solid var(--sup)}
+.dex div.no{color:var(--mute);border-style:dashed}
+.dex em{display:block;font-style:normal;color:var(--sup);font-size:13px}
+.box ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}
+.box details{margin-top:12px;font-size:14px}.box summary{cursor:pointer;color:var(--sup)}
+.log{max-height:220px;overflow:auto;margin-top:6px;padding:6px 10px;border:2px dashed var(--line);font-size:13px;line-height:1.7}
+@media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.stats{grid-template-columns:minmax(0,1fr)}}
+.modal{position:fixed;inset:0;background:rgba(20,8,28,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.modal .box{max-width:420px;width:100%}
+.modal .ch{margin-top:14px;grid-template-columns:1fr 1fr}
+</style>
+<section class="talk">
+ <div class="box" id="box"></div>
+ <div class="ch" id="ch"></div>
+</section>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box"><span class="tag">초기화</span><h2 id="mt">정말 처음부터?</h2><p>모은 엔딩 도감과 진행 중인 게임이 모두 지워져요.</p><div class="ch"><button class="btn" id="mNo">취소</button><button class="btn main" id="mYes">초기화</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=Math.random, pick=a=>a[Math.floor(R()*a.length)];
+let S={};
+function jo(w,p){const c=w.charCodeAt(w.length-1);const b=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0;const m={'은':['은','는'],'는':['은','는'],'이':['이','가'],'가':['이','가'],'을':['을','를'],'를':['을','를'],'과':['과','와'],'와':['과','와'],'의':['의','의']}[p];return w+(b?m[0]:m[1])}
+const T=s=>s.replace(/\{n(은|는|이|가|을|를|과|와|의)?\}/g,(_,p)=>p?jo(S.name,p):S.name).replace(/\{(yt|pet|food|wt)\}/g,(_,k)=>S[k]||({yt:'브이로그',pet:'콩이',food:'가게',wt:'판타지'})[k]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const STATS=[['int','지능'],['str','체력'],['cha','매력'],['men','멘탈'],['otaku','덕력',1],['game','게임',1],['create','창작',1],['social','사교',1],['perform','끼',1]];
+const LBL={int:'지능',str:'체력',cha:'매력',men:'멘탈',otaku:'덕력',game:'게임',create:'창작',social:'사교',perform:'끼',luck:'운',tmp:'성깔',money:'용돈',stress:'피로'};
+const WEALTH=['빚더미','가난한 집','평범한 집','조금 여유 있는 집','부잣집','재벌가'];
+const ALLOW=[0,1,2,3,5,8];
+const SN=['봄','여름','가을','겨울'];
+
+/* ---------- 도트 그래픽 ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');
+const CHILD=['.....HHHHHH.....','....HHHHHHHH....','...HHHHHHHHHH...','...HSSSSSSSSH...','...HSESSSSESH...','...HPSSSSSSPH...','...HSSSMMSSSH...','....SSSSSSSS....','.....CCCCCC.....','....CCCCCCCC....','...SCCCCCCCCS...','...SCCCCCCCCS...','....cccccccc....','....cccccccc....','.....LL..LL.....','.....LL..LL.....','.....BB..BB.....'];
+const BABY=['................','................','................','................','.....HHHHHH.....','....HSSSSSSH....','....SESSSSES....','....PSSMMSSP....','.....SSSSSS.....','....CCCCCCCC....','...CCCCCCCCCC...','...CCCCCCCCCC...','....CCCCCCCC....'];
+const ADULT=['.....HHHHHH.....','....HHHHHHHH....','...HHHHHHHHHH...','...HSSSSSSSSH...','...HSESSSSESH...','...HSSSSSSSSH...','...HPSSMMSSPH...','...HHSSSSSSHH...','...HH.SSSS.HH...','...HHCCCCCCHH...','...HCCCCCCCCH...','...SCCCCCCCCS...','...SCCCCCCCCS...','...SCCCCCCCCS...','....CCCCCCCC....','....cccccccc....','....cccccccc....','.....LL..LL.....','.....LL..LL.....','.....LL..LL.....','.....LL..LL.....','....BBB..BBB....'];
+const TEEN=ADULT.filter((_,i)=>i!==15&&i!==19);
+const G='#ffd23f';
+const ACC={
+ stick:p=>{[[13,5],[14,5],[13,6],[14,6],[13,7],[14,7]].forEach(([x,y])=>p(x,y,'#ff4fd8'));p(13,6,'#ffc2f3');[8,9,10,11,12].forEach(y=>p(13,y,'#f4f4f4'))},
+ headset:p=>{for(let x=4;x<=11;x++)p(x,-1,'#222');[[2,3],[2,4],[2,5],[13,3],[13,4],[13,5]].forEach(([x,y])=>p(x,y,'#222'));p(3,6,'#222');p(4,7,'#222');p(5,7,'#ff3d8b')},
+ mic:p=>{p(13,9,'#bbb');p(14,9,'#bbb');p(13,10,'#888');p(14,10,'#888');[11,12,13].forEach(y=>p(13,y,'#333'))},
+ crown:p=>{for(let x=4;x<=11;x++)p(x,-1,G);[4,6,9,11].forEach(x=>p(x,-2,G));p(7,-1,'#ff3d8b');p(8,-1,'#3fb8ff')},
+ bag:p=>{for(let y=12;y<=15;y++)for(let x=0;x<=2;x++)p(x,y,'#3fae5a');p(1,11,'#2d8a45');p(1,13,G)},
+ tears:p=>{p(5,5,'#5ec8ff');p(5,6,'#5ec8ff');p(10,5,'#5ec8ff');p(10,6,'#5ec8ff')},
+ brief:p=>{for(let y=13;y<=15;y++)for(let x=0;x<=2;x++)p(x,y,'#6b4226');p(1,12,'#3d2414')},
+ chicken:p=>{p(13,10,'#c77b30');p(14,10,'#c77b30');p(13,11,'#c77b30');p(14,11,'#a85d1c');p(13,12,'#fff');p(13,13,'#fff')},
+ camera:p=>{for(let x=6;x<=9;x++){p(x,10,'#333');p(x,11,'#333')}p(7,10,'#8fd3ff');p(8,11,'#8fd3ff')},
+ pearl:p=>{[5,6,7,8,9,10].forEach(x=>p(x,9,'#fff'))},
+ tie:p=>{p(7,10,'#e0304e');p(8,10,'#e0304e');p(7,11,'#e0304e');p(8,12,'#b0203a')},
+ heart:p=>{p(12,8,'#ff3d8b');p(14,8,'#ff3d8b');p(12,9,'#ff3d8b');p(13,9,'#ff3d8b');p(14,9,'#ff3d8b');p(13,10,'#ff3d8b')},
+ trophy:p=>{for(let x=12;x<=14;x++){p(x,9,G);p(x,10,G);p(x,12,'#c89a20')}p(13,11,G)},
+ tablet:p=>{for(let y=11;y<=14;y++)for(let x=0;x<=2;x++)p(x,y,'#333');p(1,12,'#8fd3ff');p(1,13,'#8fd3ff')},
+ book:p=>{for(let y=12;y<=14;y++)for(let x=0;x<=2;x++)p(x,y,'#3f6fd8');p(1,13,'#fff')},
+ ball:p=>{for(let y=11;y<=13;y++)for(let x=12;x<=14;x++)p(x,y,'#b38cff');p(12,11,'#fff');p(13,14,'#3d1a5e')},
+ glove:p=>{[[2,13],[3,13],[2,14],[3,14],[12,13],[13,13],[12,14],[13,14]].forEach(([x,y])=>p(x,y,'#e0304e'))},
+ belt:p=>{for(let x=4;x<=11;x++)p(x,14,G);p(7,14,'#e0304e');p(8,14,'#e0304e')},
+ hat:p=>{for(let x=2;x<=13;x++)p(x,-1,'#e8c36a');for(let x=5;x<=10;x++){p(x,-2,'#e8c36a');p(x,-3,'#e8c36a')}for(let x=5;x<=10;x++)p(x,-1,'#e0602a')},
+ dog:p=>{const c='#c8955a';[[15,18],[16,18],[17,18],[18,18],[15,19],[18,19],[18,17],[19,17],[19,16],[18,16]].forEach(([x,y])=>p(x,y,c));p(19,16,'#222');p(18,15,'#8a5a2a');p(14,17,c)},
+ cat:p=>{const c='#8a8a9a';[[-4,19],[-3,19],[-2,19],[-1,19],[-4,20],[-1,20],[-1,18],[0,18],[0,17],[-1,17]].forEach(([x,y])=>p(x,y,c));p(-1,16,c);p(0,16,c);p(0,17,'#ffd23f');p(-5,18,c)},
+ glasses:p=>{[4,6,7,8,9,11].forEach(x=>p(x,4,'#222'))},
+ flask:p=>{p(13,10,'#ddd');p(13,11,'#7bd389');[12,13,14].forEach(x=>p(x,12,'#7bd389'))},
+ pack:p=>{for(let y=9;y<=14;y++){p(1,y,'#a0522d');p(2,y,'#a0522d')}},
+ helmet:p=>{for(let x=3;x<=12;x++)p(x,0,'#ffd23f');for(let x=4;x<=11;x++)p(x,-1,'#ffd23f');p(2,1,'#ffd23f');p(13,1,'#ffd23f');p(7,-1,'#e0304e');p(8,-1,'#e0304e')},
+ helmR:p=>{for(let x=3;x<=12;x++)p(x,0,'#e0304e');for(let x=4;x<=11;x++)p(x,-1,'#e0304e');p(2,1,'#e0304e');p(13,1,'#e0304e');for(let x=4;x<=11;x++)p(x,-1,x%2?'#fff':'#e0304e')},
+ cap:p=>{for(let x=3;x<=12;x++)p(x,0,'#1f2c4c');for(let x=4;x<=11;x++)p(x,-1,'#1f2c4c');p(7,-1,G);p(8,-1,G);for(let x=3;x<=8;x++)p(x,1,'#111')},
+ visor:p=>{for(let x=4;x<=11;x++)p(x,-2,'#fff');for(let x=3;x<=12;x++)p(x,-1,'#fff');for(let y=0;y<=7;y++){p(2,y,'#fff');p(13,y,'#fff')}p(12,-1,'#5ec8ff')},
+ star:p=>{[[-2,2],[16,4],[-1,10],[17,12],[15,-2],[0,-3]].forEach(([x,y])=>p(x,y,G))},
+ bowl:p=>{[12,13,14].forEach(x=>p(x,12,'#fff'));p(13,13,'#ddd');p(13,10,'#ccc');p(14,9,'#ccc')},
+ medal:p=>{p(7,10,'#e0304e');p(8,10,'#3fb8ff');p(7,11,G);p(8,11,G)},
+ cross:p=>{const r='#e0304e';p(8,10,r);p(7,11,r);p(8,11,r);p(9,11,r);p(8,12,r)},
+ scissors:p=>{p(12,9,'#ccc');p(14,9,'#ccc');p(13,10,'#ccc');p(13,11,'#ff3d8b');p(13,12,'#ff3d8b')}
+};
+const SC={
+ home:{sky:['#ffd6e7','#ffeaf3'],fl:'#e8a9c4',d:'window'},
+ school:{sky:['#a9dcff','#e3f4ff'],fl:'#8fcf7c',d:'cloud'},
+ stage:{sky:['#24093a','#55175f'],fl:'#160620',d:'spot'},
+ night:{sky:['#121738','#2b2f6b'],fl:'#1d1f45',d:'stars'},
+ room:{sky:['#33244f','#4f3b78'],fl:'#251b3b',d:'monitor'},
+ office:{sky:['#d4e0ef','#eef3fa'],fl:'#8e9cb2',d:'grid'},
+ money:{sky:['#fff0b8','#ffe08a'],fl:'#d6a93e',d:'bills'},
+ rain:{sky:['#545d72','#7f889c'],fl:'#383e4c',d:'rain'},
+ shop:{sky:['#ffe4cf','#fff4ea'],fl:'#cf9a73',d:'shelf'},
+ gold:{sky:['#2a1a08','#5a3a10'],fl:'#1a1005',d:'chand'},
+ poor:{sky:['#6b5b55','#8f7f76'],fl:'#4a3e38',d:'crack'},
+ ring:{sky:['#1b1b24','#33334a'],fl:'#d0d0d8',d:'ring'}, tent:{sky:['#2a1240','#4a1f6e'],fl:'#2a1030',d:'tent'},
+ farm:{sky:['#a9dcff','#e3f4ff'],fl:'#7a5a3a',d:'farm'}, beach:{sky:['#4fc3ff','#bff0ff'],fl:'#f2d79a',d:'beach'},
+ lab:{sky:['#e8f4f2','#ffffff'],fl:'#b8c8cc',d:'lab'}, fire:{sky:['#2a1a2e','#6b2a2a'],fl:'#3a3a44',d:'fire'},
+ sky:{sky:['#5ec4ff','#dff4ff'],fl:'#8fa3b8',d:'plane'}, space:{sky:['#050818','#161a3a'],fl:'#8a8ea8',d:'space'},
+ track:{sky:['#9ad0ff','#e3f4ff'],fl:'#555',d:'track'},
+ hosp:{sky:['#e6f4f8','#ffffff'],fl:'#c8dce4',d:'hosp'}
+};
+const SEAS=[
+ {sky:['#bfe6ff','#ffe1ef'],fl:'#9ad67f',tree:'#ffb3d1',fx:'#ffc2dc'},
+ {sky:['#4fb8ff','#c9efff'],fl:'#58b955',tree:'#3f9a3c',fx:null},
+ {sky:['#ff9f5a','#ffe0b0'],fl:'#b8834a',tree:'#e0602a',fx:'#d9431e'},
+ {sky:['#8b9fc4','#dfe7f3'],fl:'#f2f6ff',tree:'#ffffff',fx:'#ffffff'}
+];
+function rng(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
+function rect(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(x,y,w,h)}
+let frame=0;
+const DECO={
+ window:()=>{rect(10,10,24,18,'#fff');rect(12,12,9,6,'#bfe6ff');rect(23,12,9,6,'#bfe6ff');rect(12,19,9,7,'#bfe6ff');rect(23,19,9,7,'#bfe6ff');rect(64,30,20,4,'#c97aa0');rect(66,22,6,8,'#7bd389');rect(74,24,6,6,'#ffd23f')},
+ cloud:()=>{[[8,10],[60,6],[34,18]].forEach(([x,y])=>{rect(x,y,16,4,'#fff');rect(x+4,y-3,8,3,'#fff')});rect(70,36,20,26,'#f2e1c9');rect(72,40,6,6,'#a9dcff');rect(82,40,6,6,'#a9dcff');rect(77,54,6,8,'#8a5a3a')},
+ spot:()=>{cx.globalAlpha=.22;cx.fillStyle='#fff6a8';[[18,-1],[78,1]].forEach(([x,dir])=>{cx.beginPath();cx.moveTo(x-2,0);cx.lineTo(x+2,0);cx.lineTo(48+dir*20,70);cx.lineTo(48+dir*4,70);cx.closePath();cx.fill()});cx.globalAlpha=1;const r=rng(7);for(let i=0;i<14;i++)rect(Math.floor(r()*96),Math.floor(r()*40),1,1,'#ffd6f5')},
+ stars:()=>{const r=rng(3);for(let i=0;i<26;i++)rect(Math.floor(r()*96),Math.floor(r()*50),1,1,(i+frame)%5?'#fff':'#ffe08a');rect(76,8,8,8,'#fff6c8');rect(78,8,6,6,'#2b2f6b')},
+ monitor:()=>{rect(60,48,32,4,'#7a5a3a');rect(64,34,22,14,'#111');rect(66,36,18,10,frame%2?'#5fd0ff':'#7fdcff');rect(68,38,6,2,'#fff');rect(74,52,2,10,'#5a3e28');rect(8,14,14,10,'#ff3d8b');rect(10,16,10,6,'#ffd23f')},
+ grid:()=>{for(let x=4;x<92;x+=14)for(let y=6;y<44;y+=12)rect(x,y,10,8,'#b7c9e0');rect(66,46,28,4,'#6b7894');rect(70,38,10,8,'#222');rect(71,39,8,6,'#7cf')},
+ bills:()=>{const r=rng(11);for(let i=0;i<18;i++){const x=Math.floor(r()*90),y=(Math.floor(r()*60)+frame*2)%64;rect(x,y,6,3,'#3fae5a');rect(x+2,y+1,2,1,'#c8f5b0')}},
+ rain:()=>{const r=rng(5);cx.fillStyle='#b8d4ff';for(let i=0;i<40;i++){const x=Math.floor(r()*96),y=(Math.floor(r()*66)+frame*4)%66;cx.fillRect(x,y,1,3)}},
+ shelf:()=>{[16,30,44].forEach(y=>{rect(4,y,30,2,'#8a5a3a');rect(64,y,30,2,'#8a5a3a');const c=['#ff3d8b','#3fb8ff','#ffd23f','#7bd389'];for(let i=0;i<4;i++){rect(6+i*7,y-6,5,6,c[i]);rect(66+i*7,y-6,5,6,c[(i+2)%4])}})},
+ chand:()=>{rect(40,0,16,2,G);for(let x=38;x<=58;x+=4)rect(x,4,2,4,'#fff3b0');rect(6,10,18,30,'#7a1c2c');rect(72,10,18,30,'#7a1c2c');const r=rng(9);for(let i=0;i<12;i++)rect(Math.floor(r()*96),Math.floor(r()*30),1,1,(i+frame)%3?G:'#fff')},
+ crack:()=>{rect(10,12,18,14,'#a89a8a');rect(12,14,6,4,'#5e7088');rect(20,14,6,4,'#5e7088');rect(60,20,2,18,'#3a302a');rect(62,30,2,10,'#3a302a');rect(70,52,16,6,'#7a5a4a');rect(72,48,4,4,'#9aa');rect(80,48,4,4,'#9aa')},
+ ring:()=>{[40,48,56].forEach(y=>rect(0,y,96,1,'#e0304e'));rect(2,36,3,30,'#888');rect(91,36,3,30,'#888');rect(20,0,6,3,'#fff6a8');rect(70,0,6,3,'#fff6a8')},
+ tent:()=>{rect(0,0,14,66,'#7a2a8a');rect(82,0,14,66,'#7a2a8a');const r=rng(21);for(let i=0;i<16;i++)rect(16+Math.floor(r()*64),Math.floor(r()*40),1,1,(i+frame)%3?G:'#fff');rect(62,52,26,4,'#5b2a86');rect(70,46,8,6,frame%2?'#b38cff':'#d2b8ff');rect(72,47,2,2,'#fff')},
+ farm:()=>{for(let x=2;x<96;x+=8){rect(x,70,5,2,'#5fbf5a');rect(x+1,68,3,2,'#e0304e')}rect(70,30,22,30,'#c0392b');rect(68,26,26,4,'#8a2a1a');rect(78,44,6,16,'#f2e1c9');[[8,10],[40,6]].forEach(([x,y])=>{rect(x,y,16,4,'#fff');rect(x+4,y-3,8,3,'#fff')})},
+ beach:()=>{rect(0,50,96,16,'#2fa6d8');for(let x=0;x<96;x+=10)rect(x+(frame%2)*3,50,5,1,'#fff');rect(78,8,10,10,'#ffe14f');rect(10,26,3,40,'#8a5a3a');rect(2,22,20,4,'#3f9a3c');rect(6,18,12,4,'#3f9a3c')},
+ lab:()=>{rect(6,8,30,18,'#2f4f3f');rect(9,12,20,1,'#fff');rect(9,16,14,1,'#fff');rect(9,20,22,1,'#fff');rect(62,30,30,2,'#8a9aa0');['#7bd389','#ff8fb8','#5ec8ff','#ffd23f'].forEach((c,i)=>{rect(64+i*7,24,4,6,c);rect(65+i*7,22,2,2,'#ddd')})},
+ fire:()=>{rect(2,20,22,46,'#1d1d28');rect(70,14,24,52,'#1d1d28');const r=rng(31);for(let i=0;i<10;i++)rect(4+Math.floor(r()*18),24+Math.floor(r()*36),3,3,'#ffb347');rect(76,8-(frame%2),8,7,'#ff6b2a');rect(78,6-(frame%2),4,4,'#ffd23f');rect(26,24,2,42,'#bbb');rect(29,24,2,42,'#bbb');for(let y=26;y<66;y+=5)rect(26,y,5,1,'#bbb')},
+ plane:()=>{[[8,14],[56,34],[30,52]].forEach(([x,y])=>{const xx=(x+frame)%110-14;rect(xx,y,16,4,'#fff');rect(xx+4,y-3,8,3,'#fff')});rect(60,12,20,3,'#fff');rect(68,8,4,10,'#fff');rect(77,9,3,3,'#e0304e');rect(62,11,2,1,'#5ec8ff')},
+ space:()=>{const r=rng(17);for(let i=0;i<30;i++)rect(Math.floor(r()*96),Math.floor(r()*64),1,1,(i+frame)%4?'#fff':'#ffe08a');rect(66,6,22,20,'#3fa0ff');rect(68,4,18,24,'#3fa0ff');rect(70,10,8,6,'#5fbf5a');rect(78,18,6,5,'#5fbf5a');rect(10,72,6,2,'#6a6e88');rect(60,76,8,2,'#6a6e88')},
+ track:()=>{rect(0,26,96,22,'#e8e8f0');const r=rng(41),cs=['#ff3d8b','#3fb8ff','#ffd23f','#7bd389','#fff'];for(let i=0;i<60;i++)rect(Math.floor(r()*96),28+Math.floor(r()*18),1,1,cs[i%5]);rect(0,58,96,8,'#777');for(let x=(frame%2)*4;x<96;x+=8)rect(x,62,4,1,'#fff');for(let i=0;i<4;i++)for(let j=0;j<3;j++)rect(80+i*3,6+j*3,3,3,(i+j)%2?'#111':'#fff');rect(79,6,1,20,'#888')},
+ hosp:()=>{rect(8,8,22,20,'#fff');rect(17,11,4,14,'#e0304e');rect(12,16,14,4,'#e0304e');rect(62,48,30,8,'#fff');rect(62,44,8,4,'#cfe6ee');rect(62,56,2,10,'#999');rect(90,56,2,10,'#999');rect(80,20,10,14,'#bfe6ff')},
+ out:se=>{const q=SEAS[se];rect(6,30,6,36,'#7a4b2a');[[0,16,18,16],[2,10,14,8],[-2,22,22,10]].forEach(([x,y,w,h])=>rect(x,y,w,h,q.tree));rect(70,40,22,26,'#ffe9d2');rect(68,36,26,4,'#c95a5a');rect(74,46,6,6,'#a9dcff');rect(84,54,6,12,'#8a5a3a');
+  if(se===1){rect(78,6,10,10,'#ffe14f');rect(76,8,14,6,'#ffe14f')}
+  if(q.fx){const r=rng(13+se);for(let i=0;i<30;i++){const x=(Math.floor(r()*96)+(se===3?0:frame))%96,y=(Math.floor(r()*70)+frame*(se===3?1:2))%70;rect(x,y,se===2?2:1,1,q.fx)}}}
+};
+let cur={sc:'home',look:{},stage:0,se:0},bob=0;
+function draw(sc,look,stage,se){cur={sc,look,stage,se:se??(S.se>=0?S.se:0)};paint()}
+function paint(){
+ const {sc,look,stage,se}=cur,s=sc==='out'?SEAS[se]:SC[sc];
+ for(let i=0;i<6;i++)rect(0,i*12,96,12,mix(s.sky[0],s.sky[1],i/5));
+ rect(0,66,96,14,s.fl);rect(0,66,96,1,'rgba(255,255,255,.25)');
+ sc==='out'?DECO.out(se):DECO[s.d]();
+ const g=stage===-1?BABY:stage===0?CHILD:stage===1?TEEN:ADULT,k=2,ox=32,oy=74-g.length*k-bob;
+ rect(36,74,24,3,'rgba(0,0,0,.25)');
+ const pal={H:look.H||'#6b3f2a',S:'#ffd9c2',E:'#2b1631',M:'#e0526b',P:'#ffa3b8',C:look.C||'#ff7eb6',c:look.c||'#e0558f',L:look.L||'#fff',B:'#3b2a4a'};
+ g.forEach((row,y)=>{for(let x=0;x<16;x++){const ch=row[x];if(ch!=='.'){cx.fillStyle=pal[ch];cx.fillRect(ox+x*k,oy+y*k,k,k)}}});
+ if(stage===2)(look.acc||[]).forEach(a=>ACC[a]((x,y,c)=>{cx.fillStyle=c;cx.fillRect(ox+x*k,oy+y*k,k,k)}));
+}
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{bob=bob?0:1;frame++;paint()},500);
+
+const LOOK={
+ baby:{C:'#fff6c8',c:'#fff6c8'},kid:{C:'#ff7eb6',c:'#e0558f',L:'#fff'}, school:{C:'#3d4a8a',c:'#2b3466',L:'#3d4a8a'},
+ kidW:{C:'#e04a5a',c:'#b03040',L:'#6b4a3a'}, kidS:{C:'#ffe14f',c:'#4fb8ff',L:'#fff'},
+ adult20:{C:'#ff7eb6',c:'#e0558f',L:'#2b1631'},
+ fan:{C:'#ff4fd8',c:'#c22fa8',L:'#2b2b44',acc:['stick']}, fanRich:{C:'#fff',c:'#e6d7ff',L:'#1b1b1b',acc:['stick','pearl']}, fanBroke:{C:'#8a8a8a',c:'#6b6b6b',L:'#555',acc:['stick','tears']}, fanCam:{C:'#222',c:'#111',L:'#222',acc:['camera']}, fanQuit:{C:'#9ec9ff',c:'#6fa6e6',L:'#2b2b44',acc:['brief']},
+ rich:{C:'#fff',c:'#f1e3b0',L:'#1b1b1b',H:'#3a2418',acc:['bag','pearl']}, broke:{C:'#8a8a8a',c:'#6b6b6b',L:'#555',acc:['tears']}, angel:{C:'#fff',c:'#ffe9a8',L:'#fff',H:'#3a2418',acc:['heart']},
+ stream:{C:'#2a2a3a',c:'#1c1c28',L:'#2a2a3a',H:'#8a5cff',acc:['headset']}, streamSad:{C:'#2a2a3a',c:'#1c1c28',L:'#2a2a3a',H:'#8a5cff',acc:['headset','tears']},
+ yt:{C:'#ffd23f',c:'#e0a800',L:'#3a6ea5',acc:['camera']}, ytSad:{C:'#ffd23f',c:'#e0a800',L:'#3a6ea5',acc:['camera','tears']},
+ office:{C:'#2c3e66',c:'#1f2c4c',L:'#2c3e66',acc:['tie','brief']}, officeSad:{C:'#2c3e66',c:'#1f2c4c',L:'#2c3e66',acc:['tie','tears']}, fire:{C:'#7bd389',c:'#4fa865',L:'#f2e1c9',acc:['bag']},
+ chicken:{C:'#ffcf3f',c:'#e09b00',L:'#333',acc:['chicken']},
+ svc:{C:'#2f8f5b',c:'#1f6b42',L:'#222'}, svcKing:{C:'#2f8f5b',c:'#1f6b42',L:'#222',acc:['crown']}, svcFight:{C:'#2f8f5b',c:'#1f6b42',L:'#222',acc:['tears']},
+ ceo:{C:'#111',c:'#000',L:'#111',H:'#2a1a12',acc:['pearl','brief']}, heir:{C:'#111',c:'#000',L:'#111',H:'#2a1a12',acc:['pearl','bag']},
+ idol:{C:'#ff3d8b',c:'#ffd23f',L:'#fff',H:'#ff9fd0',acc:['mic']}, idolStar:{C:'#ff3d8b',c:'#ffd23f',L:'#fff',H:'#ff9fd0',acc:['mic','crown']}, idolSad:{C:'#ff3d8b',c:'#ffd23f',L:'#fff',H:'#ff9fd0',acc:['mic','tears']}, actor:{C:'#f5f0ff',c:'#d8c8ff',L:'#2b1631',H:'#3a2418',acc:['pearl']},
+ pro:{C:'#1f6fff',c:'#0d47c4',L:'#222',acc:['headset']}, proWin:{C:'#1f6fff',c:'#0d47c4',L:'#222',acc:['headset','trophy']}, proCast:{C:'#2c3e66',c:'#1f2c4c',L:'#2c3e66',acc:['headset','tie']},
+ wt:{C:'#ffb3d1',c:'#e07aa6',L:'#3a3a5a',acc:['tablet']}, wtSleepy:{C:'#c9b3ff',c:'#a08ae0',L:'#3a3a5a',acc:['tablet','glasses']},
+ gosi:{C:'#9aa0b0',c:'#7a8090',L:'#555',acc:['book','glasses']}, gosiPass:{C:'#f5f0ff',c:'#d8c8ff',L:'#2c3e66',acc:['medal']}, gosiStar:{C:'#fff',c:'#e6eef7',L:'#222',acc:['mic','glasses']},
+ zero:{C:'#ffd23f',c:'#ff8fb8',L:'#fff',acc:['camera']}, zeroMc:{C:'#7b5cff',c:'#5a3ed6',L:'#222',acc:['mic']},
+ food:{C:'#fff',c:'#ff6b4a',L:'#333',acc:['bowl']}, tarot:{C:'#5b2a86',c:'#3d1a5e',L:'#3d1a5e',H:'#2b1631',acc:['ball']},
+ fight:{C:'#e0304e',c:'#222',L:'#222',acc:['glove']}, fightWin:{C:'#e0304e',c:'#222',L:'#222',acc:['glove','belt']},
+ coach:{C:'#f5f0ff',c:'#ff3d8b',L:'#2b1631',acc:['mic']},
+ farm:{C:'#7bd389',c:'#3f8f5a',L:'#3f6fa5',acc:['hat']}, farmCat:{C:'#7bd389',c:'#3f8f5a',L:'#3f6fa5',acc:['hat','cat']},
+ nomad:{C:'#ffd23f',c:'#4fb8ff',L:'#c8955a',acc:['pack']}, nomadSurf:{C:'#4fb8ff',c:'#2f86c8',L:'#ffd9c2',acc:['hat']},
+ pet:{C:'#ffb36b',c:'#e08a3a',L:'#3a6ea5',acc:['dog']}, sci:{C:'#fff',c:'#e6eef7',L:'#2c3e66',acc:['glasses','flask']},
+ calm:{C:'#a8d8ff',c:'#7ab8e6',L:'#f2e1c9'}, lucky:{C:'#ffd23f',c:'#fff3b0',L:'#fff',acc:['crown','star']},
+ fire:{C:'#2b3a55',c:'#ffd23f',L:'#2b3a55',acc:['helmet']}, fireHero:{C:'#2b3a55',c:'#ffd23f',L:'#2b3a55',acc:['helmet','medal']},
+ pilot:{C:'#1f2c4c',c:'#ffd23f',L:'#1f2c4c',acc:['cap']}, pilotCap:{C:'#1f2c4c',c:'#ffd23f',L:'#1f2c4c',acc:['cap','tie']},
+ astro:{C:'#f4f4f4',c:'#cfd6e0',L:'#f4f4f4',acc:['visor']},
+ racer:{C:'#e0304e',c:'#fff',L:'#e0304e',acc:['helmR']}, racerWin:{C:'#e0304e',c:'#fff',L:'#e0304e',acc:['helmR','trophy']},
+ teacher:{C:'#7bd389',c:'#4fa865',L:'#2c3e66',acc:['book']}, nurse:{C:'#9fd8e8',c:'#6fb8cc',L:'#9fd8e8',acc:['cross']},
+ bank:{C:'#2c3e66',c:'#1f2c4c',L:'#2c3e66',acc:['brief','glasses']}, hair:{C:'#222',c:'#111',L:'#222',H:'#c85a8a',acc:['scissors']}
+};
+const kidLook=()=>S.age<13?(S.se===3?LOOK.kidW:S.se===1?LOOK.kidS:LOOK.kid):LOOK.school;
+const stg=()=>S.age<13?0:1;
+
+/* ---------- 탄생 ---------- */
+const BORN=[
+ {w:8,sc:'poor',t:'{n}는 빚이 조금(많이) 있는 집에서 태어났다.\n그래도 아빠 아재개그는 세계 최고, 집은 늘 시끌벅적하다.',d:{men:3,tmp:2,str:1}},
+ {w:17,sc:'poor',t:'{n}는 작은 월세방에서 태어났다.\n장난감은 없지만, 이웃집 할머니가 자주 귤을 주신다.',d:{men:2,social:1}},
+ {w:35,sc:'home',t:'{n}는 아파트 12층 평범한 집에서 태어났다.\n평범한 게 제일 어렵다던데.',d:{}},
+ {w:20,sc:'home',t:'{n}는 마당 있는 주택에서 태어났다.\n엄마는 동네 학원 원장님, 아빠는 회사 부장님. 조금 여유가 있다.',d:{int:1}},
+ {w:12,sc:'gold',t:'{n}는 한강이 보이는 펜트하우스에서 태어났다.\n아기 방에 샹들리에가 달려 있다.',d:{cha:1,int:1}},
+ {w:8,sc:'gold',t:'{n}는 재벌가에서 태어났다.\n돌잔치가 호텔 연회장이었고, 기자가 왔다.',d:{cha:2}}
+];
+const TRAITS=[
+ ['네잎클로버를 쥐고 태어난 아기','병원 앞 화단에 네잎클로버가 잔뜩 피었다고 한다.',{luck:22}],
+ ['울음소리가 우렁찬 아기','신생아실 전체가 이 아기 울음에 맞춰 울었다.',{perform:2}],
+ ['방긋방긋 잘 웃는 아기','간호사들이 서로 안아보겠다고 줄을 섰다.',{cha:2}],
+ ['순하디순한 아기','밤에 한 번도 안 깨고 잔다. 부모님이 감동했다.',{men:2}],
+ ['눈이 반짝이는 호기심 아기','모빌을 분해하려고 했다.',{int:2}],
+ ['성깔 있는 아기','분유 온도가 1도만 달라도 운다.',{tmp:3,str:1}],
+ ['휴대폰만 보면 웃는 아기','영상 통화 화면을 손가락으로 넘긴다.',{create:1,game:1}],
+ ['손님만 오면 신나는 아기','낯을 전혀 안 가린다.',{social:2}]
+];
+
+/* ---------- 계절 스케줄 ---------- */
+const ACT=[
+ {n:'학원 다니기',a:[8,19],cost:2,d:{int:2},st:2,sc:'school',m:['문제집 한 권을 끝냈다.','선생님한테 칭찬받았다.'],b:'성적이 확 올랐다! 반에서 1등.'},
+ {n:'도서관에서 책 읽기',a:[8,19],cost:0,d:{int:1,create:1},st:-1,sc:'home',m:['동화책 다섯 권을 읽었다.','책 속 세계에 푹 빠졌다.'],b:'독후감 대회에서 상을 받았다!'},
+ {n:'운동 (태권도·수영)',a:[8,19],cost:1,d:{str:2,men:1},st:1,sc:'out',m:['땀을 쫙 뺐다.','띠 색이 바뀌었다.'],b:'대회에서 메달을 땄다!'},
+ {n:'피아노·노래 레슨',a:[8,19],cost:2,d:{perform:2},st:1,sc:'home',m:['고음이 조금 올라갔다.','체르니 한 권 끝.'],b:'선생님이 재능 있다고 했다!'},
+ {n:'댄스 학원',a:[11,19],cost:2,d:{perform:2,cha:1},st:2,sc:'stage',m:['안무 하나를 다 땄다.','거울 앞에서 땀범벅.'],b:'학원 발표회 센터에 섰다!'},
+ {n:'친구들이랑 놀기',a:[8,19],cost:0,d:{social:2},st:-2,sc:'out',m:['해 질 때까지 놀았다.','비밀 아지트를 만들었다.'],b:'동네 인싸가 됐다!'},
+ {n:'게임하기',a:[8,19],cost:0,d:{game:2},st:-2,sc:'room',m:['랭크가 올랐다.','엄마한테 등짝 맞았다.'],b:'서버 랭킹에 이름이 올랐다!'},
+ {n:'덕질하기',a:[10,19],cost:1,d:{otaku:2},st:-2,sc:'stage',m:['최애 영상 정주행.','포카를 교환했다.'],b:'최애가 내 댓글에 답글을 달았다!'},
+ {n:'영상 찍고 편집하기',a:[10,19],cost:0,d:{create:2},st:1,sc:'room',m:['편집 프로그램을 익혔다.','조회수 37.'],b:'영상 하나가 조회수 1만을 넘었다!'},
+ {n:'꾸미기·쇼핑',a:[12,19],cost:2,d:{cha:2},st:-1,sc:'shop',m:['새 옷을 샀다.','화장법을 연구했다.'],b:'길에서 스냅 사진을 찍혔다!'},
+ {n:'봉사활동',a:[10,19],cost:0,d:{men:1,social:1,luck:2},st:1,sc:'out',m:['어르신들이 예뻐해 주셨다.','유기견 산책 봉사.'],b:'감사장을 받았다. 왠지 복 받을 것 같다.'},
+ {n:'알바하기',a:[15,19],cost:-5,d:{social:1,tmp:1},st:3,sc:'shop',m:['진상 손님을 견뎠다.','시급 받아서 뿌듯.'],b:'사장님이 보너스를 줬다!'},
+ {n:'연습생 트레이닝',a:[13,19],cost:0,d:{perform:3,cha:1},st:3,sc:'stage',need:s=>s.trainee,m:['월말평가를 버텼다.','하루 12시간 연습.'],b:'월말평가 1등! 데뷔조 이야기가 나온다.'},
+ {n:'집에서 푹 쉬기',a:[8,19],cost:0,d:{men:1},st:-4,sc:'home',m:['낮잠을 잤다.','뒹굴뒹굴.'],b:'완벽한 휴식. 몸이 가볍다.'}
+];
+
+/* ---------- 계절 이벤트 (s: 0봄 1여름 2가을 3겨울, 없으면 사계절) ---------- */
+const lucky=p=>R()*100<S.luck*(p||1);
+const EV=[
+ // 봄
+ {s:[0],a:[8,18],sc:'school',t:'새 학기, 짝꿍이 정해졌다.',c:[['먼저 말을 건다',{social:2}],['조용히 지켜본다',{int:1,men:1}],['장난부터 친다',{cha:1,tmp:1}]]},
+ {s:[0],a:[9,17],sc:'school',t:'반장 선거가 열렸다.',c:[['직접 출마한다',{social:2,cha:2,tmp:1}],['친구를 밀어준다',{social:1,men:1}],['관심 없다. 엎드려 잔다',{str:1}]]},
+ {s:[0],a:[8,19],sc:'out',t:'동네에 벚꽃 축제가 열렸다.',c:[['가족이랑 피크닉',{men:2}],['사진을 잔뜩 찍는다',{create:2}],['버스킹 무대에 뛰어든다',{perform:2,cha:1}]]},
+ {s:[0],a:[8,12],sc:'home',t:'어린이날 선물로 갖고 싶은 건?',c:[['최신 게임기',{game:3}],['위인전 세트',{int:2,men:1}],['아이돌 앨범',{otaku:3}],['장난감 카메라',{create:3}]]},
+ {s:[0],a:[14,18],sc:'school',t:'동아리를 정해야 한다.',c:[['방송부',{create:2,cha:1}],['댄스부',{perform:3,str:1}],['토론부',{int:2,social:1}],['귀가부',{game:1,men:1}]]},
+ {s:[0,2],a:[13,17],sc:'out',t:'길에서 기획사 명함을 받았다. "연습생 해볼래요?"',c:[['오디션 보러 간다',()=>(S.perform+S.cha>=14||lucky(.5))?{d:{perform:2,cha:1},m:'합격! {n}는 연습생이 됐다.\n이제 스케줄에 "연습생 트레이닝"이 열린다.',x:{trainee:1}}:{d:{men:-1,perform:1},m:'탈락. 심사위원이 "다음에 봐요"라고 했다.'}],['부모님과 상의한다',{men:1,int:1}],['사기 같다. 무시',{tmp:1}]]},
+ {s:[0,2],a:[9,18],sc:'out',t:'체육대회 날이다.',c:[['계주 마지막 주자',{str:2,social:1}],['응원단장',{cha:2,perform:1}],['그늘에서 구경',{men:1}]]},
+ // 여름
+ {s:[1],a:[8,15],sc:'out',t:'여름방학이 시작됐다.',c:[['시골 할머니 댁',{men:2,str:1}],['여름 캠프',{social:2}],['방에서 에어컨 틀고 게임',{game:2}]]},
+ {s:[1],a:[8,19],sc:'out',t:()=>S.wealth>=4?'가족이 하와이 리조트로 여행을 간다.':S.wealth<=1?'아빠가 큰맘 먹고 계곡에 데려가 준다.':'가족이랑 바다로 여행을 간다.',c:[['물놀이 하루 종일',{str:2,men:1}],['풍경 사진 찍기',{create:2}],['현지 친구 사귀기',{social:2,cha:1}]]},
+ {s:[1],a:[12,19],sc:'stage',t:'최애 콘서트 티켓팅 날!',c:[['PC방 가서 광클',()=>lucky()?{d:{otaku:3,men:1},m:'성공! 무려 1열.'}:{d:{otaku:1,men:-1},m:'0.1초 차이로 매진…'}],['웃돈 주고 양도표',{otaku:3,money:-3}],['포기하고 집에서 스밍',{otaku:1,men:1}]]},
+ {s:[1],a:[10,16],sc:'room',t:'친구가 PC방 여름 게임 대회에 같이 나가자고 한다.',c:[['나간다! 캐리는 내가',{game:3,tmp:1}],['옆에서 중계를 맡는다',{social:1,create:1,cha:1}],['학원 가야 돼',{int:2}]]},
+ {s:[1],a:[11,16],sc:'night',t:'수련회 마지막 밤.',c:[['장기자랑에 나간다',{perform:2,cha:1}],['캠프파이어에서 엉엉 운다',{men:2}],['몰래 과자 파티',{social:2,tmp:1}]]},
+ {s:[1],a:[17,19],sc:'school',t:'고3 마지막 여름방학.',c:[['독서실에서 산다',{int:3,stress:2}],['연습실에서 산다',{perform:3,cha:1}],['방송 장비를 산다',{create:2,game:1,money:-2}],['헬스장',{str:3,cha:1}]]},
+ // 가을
+ {s:[2],a:[12,18],sc:'room',t:'내일이 기말고사다.',c:[['밤새 공부',{int:3,stress:2}],['적당히 하고 잔다',{int:1,men:1}],['최애 컴백 무대 본방사수',{otaku:2,int:-1}],['랭크 게임 딱 한 판만…',{game:2,int:-1},'한 판이 열 판이 됐다.']]},
+ {s:[2],a:[12,19],sc:'stage',t:'학교 축제가 다가온다.',c:[['무대 공연을 한다',{perform:2,cha:2}],['먹거리 부스 운영',{social:2,money:1}],['영상 촬영 담당',{create:2}]]},
+ {s:[2],a:[8,15],sc:'home',t:'추석, 할머니 댁에 친척들이 모였다.',c:[['용돈 전부 저금',{money:3}],['사촌들이랑 게임 대결',{game:2,social:1}],['어른들 대화에 끼어든다',{social:2,int:1}],['장기자랑 자원',{perform:2,cha:1}]]},
+ {s:[2],a:[14,19],sc:'stage',t:'최애 팬사인회 응모. 앨범 한 장에 응모권 한 장.',c:[['용돈 털어서 30장',()=>lucky(.8)?{d:{otaku:5,money:-4},m:'당첨! 최애가 이름을 불러줬다. 이제 돌아갈 수 없다.'}:{d:{otaku:3,money:-4,men:-1},m:'낙첨. 방에 앨범 30장이 쌓였다.'}],['딱 한 장만',{otaku:1}],['그 돈으로 운동화 산다',{cha:1}]]},
+ {s:[2],a:[16,19],sc:'school',t:'진로 상담 시간. 선생님이 꿈을 물었다.',c:[['좋은 대학, 좋은 회사요',{int:2,men:1}],['저는 연예인 할 건데요',{perform:1,cha:2,tmp:1}],['방송하면서 살고 싶어요',{create:1,game:1,cha:1}],['…잘 모르겠어요',{men:-1,luck:4},'모르는 게 정상이야. 선생님이 웃었다.']]},
+ {s:[2],a:[8,12],sc:'out',t:'가을 소풍. 단풍이 예쁘다.',c:[['보물찾기에 올인',()=>lucky()?{d:{luck:6},m:'1등 쪽지를 찾았다!'}:{d:{luck:2},m:'꽝 쪽지만 세 장.'}],['도시락 자랑',{social:1,cha:1}],['낙엽 사진 찍기',{create:2}]]},
+ // 겨울
+ {s:[3],a:[8,19],sc:'night',t:'크리스마스 이브.',c:[['친구들이랑 파티',{social:2}],['가족이랑 케이크',{men:2}],['최애 시즌송 무한 반복',{otaku:2}],['혼자 밤새 게임',{game:2}]]},
+ {s:[3],a:[8,19],sc:'home',t:'설날, 세뱃돈을 받았다.',c:[['전부 저금',{money:4}],['전부 굿즈',{otaku:2,money:1}],['엄마가 맡아준다고 한다…',{men:1},'그 돈은 다시 돌아오지 않았다.']]},
+ {s:[3],a:[12,19],sc:'night',t:'새해 첫날, 꿈에 황금 돼지가 나왔다.',c:[['아침에 바로 복권 산다',()=>lucky()?{d:{luck:10,money:2},m:'5등 당첨. 돼지 기운이 몸에 남았다.'}:{d:{luck:5},m:'꽝. 그래도 돼지 기운은 남은 듯.'}],['엄마한테 꿈을 판다',{social:1,money:1},'엄마가 천 원에 사 갔다.'],['다시 잔다',{str:1,men:1}]]},
+ {s:[3],a:[8,12],sc:'out',t:'펑펑 눈이 왔다!',c:[['눈싸움 대장',{str:2,tmp:1}],['거대 눈사람 작품',{create:2}],['이불 속에서 귤',{men:2}]]},
+ {s:[3],a:[15,19],sc:'room',t:'모아둔 용돈이 꽤 된다.',c:[['주식 앱을 깔아본다',()=>R()<.5?{d:{money:3,int:1},m:'올랐다! 나 천재인가?'}:{d:{money:-3,men:-1},m:'반토막… 주식은 무섭다.'}],['복권을 사본다',()=>lucky()?{d:{luck:8,money:3},m:'3등 당첨?! 손이 떨린다.'}:{d:{luck:3},m:'꽝. 그래도 다음엔 될 것 같다.'}],['굿즈를 산다',{otaku:2,money:-2}],['그냥 둔다',{men:1}]]},
+ // 사계절
+ {a:[8,12],sc:'out',t:'길에서 반짝이는 500원짜리를 주웠다!',c:[['경찰서에 가져다준다',{men:1,luck:6},'경찰 아저씨가 사탕을 줬다. 왠지 운이 트인 기분.'],['문방구 뽑기에 쓴다',()=>lucky()?{d:{luck:8,social:1},m:'1등 당첨! 동네 전설이 됐다.'}:{d:{game:1,luck:2},m:'꽝. 그래도 두근거렸다.'}],['돼지저금통에 넣는다',{money:1,int:1}]]},
+ {a:[10,14],sc:'home',t:'TV에서 처음 본 아이돌 무대에 눈을 뗄 수가 없다.',c:[['입덕한다. 이 사람이 내 인생이다',{otaku:4,men:1},'그날 밤, {n}의 덕질 인생이 시작됐다.'],['거울 앞에서 춤을 따라 춘다',{perform:3,cha:1}],['채널을 돌린다',{int:1}]]},
+ {a:[11,16],sc:'room',t:'처음으로 휴대폰으로 영상을 찍어 올려보기로 했다.',c:[['먹방',{create:2,str:-1},'',{yt:'먹방'}],['게임 실황',{create:2,game:1},'',{yt:'게임'}],['일상 브이로그',{create:2,cha:1},'',{yt:'브이로그'}],['커버댄스',{create:1,perform:2},'',{yt:'커버댄스'}]]},
+ {a:[13,17],sc:'home',t:'사춘기가 왔다. 모든 게 짜증 난다.',c:[['방문 쾅 닫고 게임',{game:2,tmp:2}],['일기장에 쏟아낸다',{create:2,men:1}],['엄마랑 떡볶이 먹으며 대화',{men:2,social:1}],['친구들이랑 코인노래방',{perform:2,social:1}]]},
+ {a:[10,18],sc:'school',t:'친한 친구랑 크게 싸웠다.',c:[['먼저 사과한다',{social:2,men:1}],['끝까지 내가 맞다',{tmp:3,men:1}],['SNS에 저격글',{tmp:2,create:1,cha:-1}]]},
+ {a:[9,15],sc:'home',t:'엄마가 집안일을 도와달라고 한다.',c:[['설거지를 완벽하게',{str:1,men:1}],['용돈 주면 할게',{money:1,social:1}],['못 들은 척',{tmp:2}]]},
+ {a:[11,17],sc:'school',t:'반 단체 사진, 어쩌다 보니 내가 정중앙이다.',c:[['최고의 각도로 포즈',{cha:2}],['내가 찍어줄게!',{create:2}],['뒤로 슬쩍 빠진다',{men:-1,int:1}]]},
+ {a:[10,18],sc:'home',t:()=>['아빠가 또 "이번 달만 버티자"를 외친다.','집세가 또 올랐다고 엄마가 한숨을 쉰다.','이번 달 가계부가 빠듯하다고 한다.','엄마가 학원을 하나 더 보낼지 고민한다.','아빠가 해외 출장에서 명품 가방을 사 왔다.','할아버지가 그룹 신년회에 데려가셨다.'][S.wealth],c:[['내가 보탬이 될게',{men:2,money:-1,social:1}],['모르는 척 방에 들어간다',{game:1,tmp:1}],['가족이랑 이야기한다',{men:1,int:1}]]}
+];
+const MILE={
+ '13-0':{sc:'school',t:'중학교 입학! 첫인상을 어떻게 남길까?',c:[['교복 핏 완벽하게',{cha:2}],['조용히 분위기 파악',{int:1,men:1}],['개그로 교실 장악',{social:2,tmp:1}]]},
+ '16-0':{sc:'school',t:'고등학교 입학. 어느 쪽으로 갈까?',c:[['공부에 올인',{int:2,stress:1}],['예체능 쪽으로',{perform:2,cha:1}],['일단 놀고 보자',{social:1,game:1}]]},
+ '19-3':{sc:'school',t:'수능 날이다.',c:[['떨지 말자. 평소처럼',()=>S.int>=35?{d:{men:2},m:'명문대 합격! 동네에 현수막이 걸렸다.',x:{univ:2}}:S.int>=15?{d:{men:1},m:'무난하게 대학에 붙었다.',x:{univ:1}}:{d:{men:-1},m:'점수가… 생각보다 아쉽다.',x:{univ:0}}],['찍기 신공에 운을 맡긴다',()=>lucky()?{d:{luck:3},m:'찍은 게 다 맞았다?! 대학 합격!',x:{univ:1}}:{d:{men:-1},m:'찍은 건 역시 찍은 거였다.',x:{univ:0}}]]}
+};
+const SICK={sc:'home',t:'무리했나 보다. {n}가 몸살로 쓰러졌다.',c:[['푹 쉰다',{stress:-8,men:1},'이틀 내내 잤다. 몸이 가벼워졌다.'],['그래도 할 건 한다',{str:-1,men:-1,tmp:2,stress:-3},'열이 나는데도 버텼다. 성격이 좀 날카로워졌다.']]};
+
+/* ---------- 인생 루트 (각 5단계) ---------- */
+const V=(o,k)=>o[k]/2.5;
+const ROUTES=[
+ {id:'fan',n:'덕후 외길',hint:'덕력 30',ok:s=>s.otaku>=30,sc:'stage',look:'fan',intro:'{n}는 취업 대신 덕질을 택했다.\n직업: 무직. 신분: 프로 팬.',
+  ev:[{a:20,q:'최애가 컴백한다. 팬싸 당첨을 위해…',o:[['적당히 10장만 산다','현실적인 덕질. 낙첨이지만 괜찮다.',{joy:1}],['카드론 500만 원을 땡긴다','팬싸 당첨! 최애가 눈을 맞춰줬다. 카드값 문자가 온다.',{debt:3,joy:2}],['부모님 카드를 긁는다',()=>S.wealth>=4?{e:{pc:1,joy:2},m:'엄마: "모자라면 말해."'}:{e:{debt:2,joy:1},m:'카드 명세서를 본 엄마가 등짝 스매싱을 날렸다.'}]]},
+   {a:21,q:'직찍이 꽤 잘 나왔다.',o:[['홈마 계정을 연다','첫 업로드에 리트윗 2천.',{fame:2}],['혼자만 간직한다','폰 배경화면이 됐다.',{joy:1}],['굿즈를 만들어 판다','완판. 덕질 자금이 생겼다.',{debt:-1,fame:1}]]},
+   {a:23,q:'최애 그룹 월드투어 발표!',o:[['전 회차 따라간다','비행기 마일리지가 쌓인다. 통장은 비어간다.',{debt:2,joy:2,fame:1}],['서울 공연만','서울 막콘에서 울었다.',{joy:1}],['집에서 스밍 돌린다','음원 1위에 기여했다.',{debt:-1}]]},
+   {a:26,q:'엄마: "너 취업 안 하니?"',o:[['덕질이 내 직업이야','엄마가 한숨을 쉬었다.',{joy:1}],['알바를 시작한다','낮엔 알바, 밤엔 덕질.',{debt:-2}],['독립해서 덕질 원룸을 얻는다','방 한 면이 포카로 가득.',{debt:2,joy:1}]]},
+   {a:30,q:'최애 그룹이 긴 휴식기를 발표했다.',o:[['끝까지 기다린다','"건강하게만 돌아와." 성숙한 덕후.',{joy:2,fame:1}],['탈덕 장문을 올린다','장문이 커뮤니티 핫글이 됐다.',{quit:1,fame:1}],['조용히 새 최애로 갈아탄다','환승 완료.',{joy:1}]]}],
+  end:(s,p)=>p.quit&&(p.debt||0)<4?'fan_quit':(p.debt||0)>=5&&s.wealth<4?'fan_broke':(s.wealth>=4&&(p.pc||(p.debt||0)>=3))?'fan_rich':(p.fame||0)>=4&&V(s,'create')+V(s,'social')>=10?'fan_named':(p.debt||0)>=5?'fan_broke':'fan_life'},
+ {id:'lotto',n:'로또 1등',hint:'운 80 이상',ok:s=>s.luck>=80,sc:'money',look:'rich',intro:'스무 살 생일, 아무 생각 없이 산 로또가…\n1등. 실수령 23억.',
+  ev:[{a:20,q:'당첨 사실을 누구에게 알릴까?',o:[['아무에게도 말하지 않는다','평소처럼 편의점 김밥을 먹었다.',{save:1}],['가족에게만','엄마가 소리를 질렀고, 아빠는 춤을 췄다.',{}],['SNS에 인증샷','팔로워 3만, 모르는 사촌 40명이 생겼다.',{spend:1,people:2}]]},
+   {a:20,q:'23억, 어떻게 쓸까?',o:[['전부 적금과 채권에','은행 지점장이 직접 커피를 타 준다.',{save:3}],['서울에 아파트를 산다','스무 살 집주인.',{house:1,save:1}],['슈퍼카랑 명품부터!','매일이 쇼핑. 행복하다.',{spend:3}]]},
+   {a:22,q:'연락 끊겼던 친척 17명이 찾아왔다.',o:[['정중히 거절한다','명절에 욕을 먹었지만 통장은 지켰다.',{save:1}],['조금씩 다 빌려준다','아무도 갚지 않았다.',{spend:2}],['다 같이 하와이 가자!','인생 최고의 일주일.',{spend:2}]]},
+   {a:25,q:'친구가 "확실한" 사업 투자를 제안한다.',o:[['거절한다','친구와 멀어졌다.',{save:1}],['5억 투자한다',()=>lucky(.7)?{e:{save:3},m:'대박! 투자금이 세 배가 됐다.'}:{e:{spend:4},m:'사업이 쫄딱 망했다. 친구가 미안하다며 밥을 샀다.'}],['투자 대신 공부부터','경제 공부를 시작했다.',{save:1,int:2}]]},
+   {a:30,q:'서른 살, 남은 돈으로 무엇을 할까?',o:[['건물을 산다','건물주가 됐다.',{house:1}],['세계 일주','1년 동안 42개국.',{spend:2}],['어린이 재단에 기부한다','"키다리 아저씨"로 뉴스에 나왔다.',{donate:1}]]}],
+  end:(s,p)=>(p.spend||0)>=5?'lotto_broke':p.donate?'lotto_angel':p.house?'lotto_house':'lotto_save'},
+ {id:'stream',n:'게임 스트리머',hint:'게임 35, 매력 12',ok:s=>s.game>=35&&s.cha>=12,sc:'room',look:'stream',intro:'{n}는 방송 장비를 사고 첫 방송 버튼을 눌렀다.',
+  ev:[{a:20,q:'방송 컨셉은?',o:[['실력파 랭커',()=>({e:{view:Math.floor(V(S,'game')/4)},m:'고인물 플레이로 클립이 돌기 시작했다.'})],['리액션 예능캐',()=>({e:{view:Math.floor(V(S,'cha')/3)},m:'비명 소리 클립이 유행했다.'})],['수다 떠는 소통형',()=>({e:{view:Math.floor(V(S,'social')/3)},m:'채팅창이 단골로 채워진다.'})]]},
+   {a:21,q:'첫 달 평균 시청자 5명. 어떡하지?',o:[['하루 12시간 방송','몸은 힘들지만 숫자가 오른다.',{view:2,str:-1}],['콘텐츠를 연구한다',()=>({e:{view:1+Math.floor(V(S,'create')/5)},m:'기획 콘텐츠가 터졌다.'})],['그냥 즐긴다','5명과 진심으로 친해졌다.',{view:1,men:1}]]},
+   {a:23,q:'경쟁 스트리머가 나를 저격했다.',o:[['맞저격 방송을 켠다','동접은 올랐는데 커뮤니티가 불탄다.',{risk:3,view:1}],['무시하고 꾸준히','묵묵한 모습에 호감이 생겼다.',{view:1}],['합방을 제안한다','합방이 레전드 클립이 됐다.',{view:2}]]},
+   {a:25,q:'게임사에서 스폰서 제안이 왔다.',o:[['수락한다','공식 스트리머 타이틀!',{view:2}],['거절하고 자유롭게','"광고 없는 방송" 이미지가 생겼다.',{view:1}],['PPL을 전부 받는다','수익은 늘었는데 채팅창이 싸늘하다.',{risk:2,view:1}]]},
+   {a:28,q:'대형 e스포츠 대회 초청이 왔다.',o:[['선수로 출전한다',()=>V(S,'game')>=14?{e:{view:3},m:'4강 진출! 하이라이트가 전 세계에 돌았다.'}:{e:{view:-1},m:'1라운드 광탈. 클립은 웃음거리가 됐다.'}],['해설을 맡는다','입담이 터졌다.',{view:2}],['거절한다','평소처럼 방송했다.',{}]]}],
+  end:(s,p)=>((p.risk||0)>=3&&s.tmp>=5)||(p.risk||0)>=5?'stream_drama':(p.view||0)+s.luck/25>=10?'stream_big':'stream_flop'},
+ {id:'yt',n:'유튜버',hint:'창작 35',ok:s=>s.create>=35,sc:'room',look:'yt',intro:'{n}는 어릴 때부터 찍던 "{yt}" 채널을 본격적으로 키우기로 했다.',
+  ev:[{a:20,q:'썸네일 스타일은?',o:[['정직하게','조회수는 천천히 오른다.',{sub:1}],['빨간 화살표 어그로 만땅','클릭률 폭발. 댓글은 반반.',{sub:2,risk:1}],['감성 필터 듬뿍',()=>({e:{sub:1+Math.floor(V(S,'cha')/6)},m:'채널 분위기가 예쁘다는 말을 듣는다.'})]]},
+   {a:22,q:'업로드 주기를 정하자.',o:[['매일 업로드','알고리즘이 좋아한다. 몸은 싫어한다.',{sub:2,str:-1}],['주 1회 고퀄리티','팬들이 기다리는 채널이 됐다.',{sub:2}],['기분 내킬 때','3주째 업로드가 없다.',{}]]},
+   {a:24,q:'광고 제의. 광고 표기 없이 써달라는데…',o:[['거절한다','양심은 지켰다.',{}],['몰래 받는다','돈이 쉽게 들어왔다…',{risk:5}],['표기하고 받는다','"광고도 재밌게 하네" 반응.',{sub:1}]]},
+   {a:26,q:'악플이 쏟아진다.',o:[['고소한다','고소 공지에 응원 댓글이 달렸다.',{sub:1}],['무시한다','멘탈이 단단해졌다.',{men:1}],['저격 영상을 올린다','조회수는 터졌지만 논란도 커졌다.',{sub:1,risk:2}]]},
+   {a:29,q:'방송국 예능 섭외가 왔다.',o:[['출연한다','TV 출연 후 구독자가 급증했다.',{sub:2}],['채널에만 집중','코어 팬층이 단단해졌다.',{sub:1}],['굿즈 사업을 연다','팬들이 줄을 섰다.',{sub:1}]]}],
+  end:(s,p)=>(p.risk||0)>=5?'yt_scandal':(p.sub||0)+V(s,'create')/5+s.luck/25>=10?'yt_big':'yt_flop'},
+ {id:'office',n:'평범한 직장인',hint:'',ok:()=>true,sc:'office',look:'office',intro:'',
+  ev:[{a:24,q:'첫 월급, 어떻게 굴릴까?',o:[['꼬박꼬박 적금','통장에 숫자가 쌓인다.',{}],['친구가 찍어준 주식에 몰빵','빨간불, 파란불에 일희일비.',{risk:2}],['반은 적금, 반은 쓴다','적당한 행복.',{}]]},
+   {a:27,q:'팀장님이 매일 야근을 시킨다.',o:[['묵묵히 한다','고과를 잘 받았다.',{}],['칼퇴한다','눈치는 보이지만 저녁이 있다.',{men:1}],['몰래 이직 준비','연봉 20% 올려서 이직했다.',{}]]},
+   {a:31,q:'코인 열풍이 불었다.',o:[['안 한다','친구들이 부자가 됐다는 소문… 꾹 참았다.',{}],['조금만 해본다',()=>lucky(.6)?{e:{gain:1},m:'세 배가 됐다. 잽싸게 뺐다.'}:{e:{risk:1},m:'조금 잃었다.'}],['대출까지 끌어서 올인',()=>lucky(.4)?{e:{gain:3},m:'떡상! 통장에 0이 하나 더 붙었다.'}:{e:{risk:4},m:'떡락. 대출 이자만 남았다.'}]]},
+   {a:36,q:'집을 살까?',o:[['영끌해서 산다','매달 대출금이 숨 막힌다.',{risk:1}],['전세로 산다','무난하다.',{}],['부모님 집에서 버틴다','저축은 잘 된다.',{}]]},
+   {a:45,q:'마흔다섯, 희망퇴직 공고가 떴다.',o:[['끝까지 버틴다','책상을 지켰다.',{}],['퇴직금으로 치킨집 차린다','간판을 걸었다.',{chicken:1}],['퇴직금 전부 주식에 넣는다','"이번엔 진짜야."',{risk:3}]]}],
+  end:(s,p)=>(p.gain||0)>=3?'office_fire':(p.risk||0)>=4?'office_stock':p.chicken?'office_chicken':'office_normal'},
+ {id:'svc',n:'서비스직',hint:'사교 30',ok:s=>s.social>=30,sc:'shop',look:'svc',intro:'{n}는 백화점 매장에 입사했다.\n오늘도 미소 장착.',
+  ev:[{a:20,q:'첫 출근 날, 진상 손님이 반말로 소리를 지른다.',o:[['참고 웃는다','속으로 백 번 참았다.',{stress:1}],['똑같이 받아친다','손님이 당황했다. 점장님 표정이 굳었다.',{fight:2}],['능숙하게 화제를 돌린다','손님이 웃으며 두 벌을 샀다.',{sales:2}]]},
+   {a:22,q:'입고 다닌 옷을 환불해달라는 손님.',o:[['규정대로 거절','손님이 본사에 민원을 넣었다.',{fight:1}],['그냥 해준다','점장님한테 혼났다.',{}],['다른 옷을 재치 있게 추천','교환으로 마무리. 단골이 됐다.',{sales:2}]]},
+   {a:24,q:'이번 분기 실적 압박이 심하다.',o:[['단골 관리에 올인','단골들이 친구까지 데려온다.',{sales:2}],['무조건 밀어붙인다','매출은 올랐는데 클레임도 늘었다.',{sales:1,fight:1}],['적당히 한다','중간은 갔다.',{}]]},
+   {a:27,q:'VIP 손님이 매장 문을 닫고 혼자 쇼핑하겠다고 한다.',o:[['정중히 규정을 설명한다',()=>V(S,'social')+V(S,'cha')>=16?{e:{sales:2},m:'오히려 신뢰를 얻었다. VIP 전담이 됐다.'}:{e:{fight:1},m:'VIP가 화를 내며 나갔다.'}],['원하는 대로 해준다','매출 신기록. 다른 손님들은 불만.',{sales:1}],['"여기가 손님 집이에요?"','…말해버렸다.',{fight:3}]]},
+   {a:30,q:'경쟁 브랜드에서 스카우트 제안이 왔다.',o:[['의리로 남는다','매니저로 승진했다.',{}],['옮긴다','연봉이 올랐다.',{sales:1}],['내 가게를 차린다',()=>({e:{sales:V(S,'social')>=12?2:0},m:V(S,'social')>=12?'단골들이 다 따라왔다!':'손님이 생각보다 적다.'})]]}],
+  end:(s,p)=>(p.fight||0)>=3||(s.tmp>=8&&(p.fight||0)>=1)?'svc_fight':(p.sales||0)+(V(s,'social')+V(s,'cha'))/6>=9?'svc_king':'svc_normal'},
+ {id:'chae',n:'재벌 2세',hint:'재벌가에서 태어나야 함',ok:s=>s.wealth===5,sc:'gold',look:'ceo',intro:'{n}는 그룹 회장의 장녀.\n승계 작업이 시작됐다.',
+  ev:[{a:20,q:'경영 수업, 어떻게 받을까?',o:[['현장 밑바닥부터','공장에서 2년. 직원들이 이름을 기억한다.',{skill:3}],['해외 MBA','인맥과 이론을 챙겼다.',{skill:2}],['파티와 인맥 관리','파티마다 주인공이 됐다.',{scandal:1,social:2}]]},
+   {a:23,q:'사촌과 후계자 경쟁이 붙었다.',o:[['실력으로 정면 승부','이사회가 주목하기 시작했다.',{skill:1}],['손잡고 같이 간다','둘이 합치니 시너지가 났다.',{skill:1,social:1}],['신경 안 쓰고 놀러 다닌다','요트 파티 사진이 기사에 났다.',{scandal:1}]]},
+   {a:26,q:'계열사 하나를 맡게 됐다.',o:[['신사업에 도전',()=>lucky(.8)?{e:{skill:3},m:'신사업이 대박났다!'}:{e:{skill:1},m:'적자지만 배운 게 많다.'}],['안정적으로 운영','무난한 실적.',{skill:1}],['측근에게 맡기고 여행','돌아와 보니 회사가 엉망이다.',{scandal:2}]]},
+   {a:29,q:'갑질 논란 기사가 났다.',o:[['직접 나서서 사과','진정성 있다는 평가.',{skill:1}],['법무팀에 맡긴다','조용히 묻혔다.',{}],['비서 탓을 한다','비서가 인터뷰를 했다. 여론이 더 나빠졌다.',{scandal:3}]]},
+   {a:33,q:'그룹에 유동성 위기가 왔다!',o:[['직접 구조조정을 지휘','밤샘 회의 석 달.',{skill:3}],['아버지께 맡긴다','아버지가 수습했다.',{}],['해외로 도피한다','공항에서 기자들에게 둘러싸였다. 선글라스가 너무 컸다.',{flee:1}]]}],
+  end:(s,p)=>{if(p.flee||(p.scandal||0)>=5)return'chae_fall';const v=(p.skill||0)+V(s,'int')/5+s.luck/30;return v>=11?'chae_ceo':v>=5?'chae_heir':'chae_fall'}},
+ {id:'idol',n:'아이돌',hint:'끼 35, 매력 20',ok:s=>s.perform>=35&&s.cha>=20,sc:'stage',look:'idol',intro:'{n}는 데뷔에 성공했다!\n7인조 걸그룹의 멤버가 됐다.',
+  ev:[{a:20,q:'팀 안에서의 전략은?',o:[['센터를 노린다','직캠 조회수 1위.',{fame:2}],['팀에 무난하게 맞춘다','팀워크 좋은 멤버.',{}],['연기 수업을 병행한다','연기 선생님이 칭찬했다.',{act:2}]]},
+   {a:21,q:'첫 예능 출연!',o:[['몸개그 투혼','"예능 원석" 기사가 났다.',{fame:1}],['조용히 웃기만','분량 3초.',{}],['웹드라마 카메오','연기 반응이 좋다.',{act:1}]]},
+   {a:23,q:'새벽 3시 감성이 찾아왔다.',o:[['SNS에 속마음을 다 쓴다','5분 뒤 삭제했지만 이미 캡처됐다.',{scandal:3}],['일기장에 쓴다','아무 일도 일어나지 않았다.',{}],['팬들에게 손편지','팬들이 울었다.',{fame:1}]]},
+   {a:25,q:'7년 재계약 시즌.',o:[['그룹에 남는다','의리 있는 멤버.',{fame:1}],['배우 소속사로 이적','드라마 대본이 쌓이기 시작했다.',{act:3}],['솔로 데뷔','솔로 앨범 발매!',{fame:2}]]},
+   {a:28,q:'연말 시상식.',o:[['대상 소감을 길게','감동 소감이 화제가 됐다.',{fame:1}],['짧고 담백하게','"프로답다"는 평.',{}],['시상식 후 눈물의 라이브','라이브 발언이 기사로 났다.',{scandal:1}]]}],
+  end:(s,p)=>{const t=V(s,'perform')+V(s,'cha');if((p.scandal||0)>=3&&t>=18)return'idol_scandal';if((p.act||0)>=3)return'idol_actor';if((p.fame||0)+t/6>=9)return'idol_legend';return'idol_quiet'}},
+ {id:'pro',n:'프로게이머',hint:'게임 40, 체력 15',ok:s=>s.game>=40&&s.str>=15,sc:'stage',look:'pro',intro:'{n}는 프로게임단 입단 테스트에 지원했다.',
+  ev:[{a:20,q:'입단 테스트! 어떻게 보여줄까?',o:[['공격적으로 캐리','코치가 눈여겨봤다.',{win:2}],['팀플레이 위주로','안정적이라는 평가를 받았다.',{win:1,social:1}],['연습량으로 승부','하루 14시간 연습. 손목이 살짝 시큰하다.',{win:1,hurt:1}]]},
+   {a:21,q:'2군 숙소 생활. 라면이 질린다.',o:[['혼자 새벽 연습','실력이 쑥쑥 는다.',{win:1,hurt:1}],['팀원들과 친해진다','팀 분위기 메이커가 됐다.',{win:1,social:1}],['요리 담당을 자처한다','숙소 밥이 맛있어졌다. 다들 고마워한다.',{men:1}]]},
+   {a:23,q:'1군 데뷔전! 상대는 우승 후보.',o:[['과감한 플레이',()=>V(S,'game')>=15||lucky(.6)?{e:{win:2},m:'슈퍼플레이로 승리! 하이라이트 1위.'}:{e:{win:0},m:'패배. 그래도 클립 하나는 레전드로 남았다.'}],['안전하게 간다','무난한 데뷔.',{win:1}],['팀원을 믿는다','팀워크로 역전승!',{win:1}]]},
+   {a:25,q:'손목이 시큰하다.',o:[['바로 쉬면서 치료','한 달 쉬고 돌아왔다.',{hurt:-2}],['참고 대회 준비','대회는 잘 치렀는데 손목이 걱정이다.',{win:1,hurt:2}],['스트레칭 루틴 개발','팀 전체가 따라 하게 됐다.',{hurt:-1,int:1}]]},
+   {a:27,q:'세계 대회 결승!',o:[['내가 캐리한다','마지막 한타에 모든 걸 걸었다.',{win:2}],['코치 오더대로','침착하게 운영했다.',{win:1}],['한 방 역전 노리기',()=>lucky(.7)?{e:{win:3},m:'기적의 역전! 경기장이 뒤집어졌다.'}:{e:{win:0},m:'아쉽게 졌다. 그래도 준우승.'}]]}],
+  end:(s,p)=>(p.hurt||0)>=3?'pro_caster':(p.win||0)+V(s,'game')/5>=8?'pro_champ':'pro_b'},
+ {id:'wt',n:'웹툰 작가',hint:'창작 30, 지능 20',ok:s=>s.create>=30&&s.int>=20,sc:'room',look:'wt',intro:'{n}는 어릴 때부터 그리던 낙서를 진짜 만화로 만들기로 했다.',
+  ev:[{a:20,q:'공모전에 낼 장르는?',o:[['판타지','세계관 설정만 노트 세 권.',{hit:1,x:{wt:'판타지'}}],['일상툰','공감 댓글이 잔뜩 달렸다.',{hit:1,x:{wt:'일상툰'}}],['무협 액션','액션 연출이 시원하다는 평.',{hit:1,x:{wt:'무협'}}]]},
+   {a:21,q:'연재 확정! 마감은 매주 월요일.',o:[['비축분 10화 먼저','여유롭게 시작했다.',{hit:1,late:-1}],['그때그때 그린다','매주 일요일 밤이 지옥이다.',{late:2}],['어시스턴트를 구한다','퀄리티가 올라갔다.',{hit:1}]]},
+   {a:23,q:'댓글 반응이 갈린다.',o:[['독자 의견을 반영한다','별점이 올랐다.',{hit:1}],['내 스타일을 고수한다',()=>V(S,'create')>=12?{e:{hit:2},m:'뚝심이 통했다. 마니아층이 생겼다.'}:{e:{hit:0},m:'반응이 계속 갈린다.'}],['댓글을 안 본다','마음이 편해졌다.',{men:1}]]},
+   {a:25,q:'마감 3시간 전, 손이 안 움직인다.',o:[['밤샘으로 끝낸다','해냈다. 대신 다크서클이 생겼다.',{late:-1,str:-1}],['휴재 공지를 올린다','휴재 공지 일러스트가 귀엽다고 화제.',{late:2}],['컷 수를 줄인다','"이번 화 짧다"는 댓글.',{hit:-1}]]},
+   {a:28,q:'드라마 판권 제의가 왔다!',o:[['수락한다','캐스팅 소식에 원작 조회수가 폭발.',{hit:2}],['각색에 직접 참여','대본 회의에 매주 나간다.',{hit:1,int:1}],['거절, 연재에 집중','독자들이 더 좋아했다.',{hit:1}]]}],
+  end:(s,p)=>(p.late||0)>=4?'wt_hiatus':(p.hit||0)+V(s,'create')/5+s.luck/30>=8?'wt_drama':'wt_master'},
+ {id:'gosi',n:'공무원 시험',hint:'지능 30, 멘탈 20',ok:s=>s.int>=30&&s.men>=20,sc:'school',look:'gosi',intro:'{n}는 안정적인 삶을 위해 공무원 시험 준비를 시작했다.',
+  ev:[{a:20,q:'어디서 공부할까?',o:[['노량진 고시원','하루 12시간 책상 앞.',{pass:2,stress:2}],['집에서 인강','엄마 밥이 최고다.',{pass:1}],['스터디 카페와 스터디 그룹','서로 깨워주는 동료가 생겼다.',{pass:1,social:1}]]},
+   {a:21,q:'첫 시험 결과: 커트라인 2점 차.',o:[['한 번만 더!','다시 책을 폈다.',{pass:1}],['약한 과목을 바꾼다','전략을 새로 짰다.',{pass:1}],['잠깐 여행을 다녀온다','바다를 보고 마음을 다잡았다.',{men:2}]]},
+   {a:23,q:'같이 공부하던 친구가 먼저 합격했다.',o:[['진심으로 축하한다','친구가 합격 노트를 통째로 줬다.',{pass:1,men:1}],['자극받아 더 독하게','공부 시간이 두 배.',{pass:2}],['노하우를 물어본다','친구가 과외 선생님이 돼 줬다.',{pass:1,social:1}]]},
+   {a:25,q:'학원 원장님이 조교 자리를 제안한다.',o:[['수락한다','설명을 너무 잘해서 학생들이 줄을 선다.',{teach:2}],['거절, 시험에만 집중','다시 독서실로.',{pass:1}],['둘 다 한다','바쁘지만 뿌듯하다.',{teach:1,pass:1}]]},
+   {a:27,q:'또 시험 날이다.',o:[['평소처럼 침착하게','차분하게 풀었다.',{}],['모르는 건 감으로',()=>lucky()?{e:{pass:2},m:'감이 다 맞았다?!'}:{e:{},m:'감은 역시 감이었다.'}],['이번엔 학생들 시험 감독을 간다','학생들이 다 붙었다.',{teach:1}]]}],
+  end:(s,p)=>(p.pass||0)+V(s,'int')/5+s.luck/40>=8?'gosi_pass':(p.teach||0)>=2?'gosi_star':'gosi_noryang'},
+ {id:'zero',n:'리얼리티 예능',hint:'매력 30, 사교 20',ok:s=>s.cha>=30&&s.social>=20,sc:'stage',look:'zero',intro:'{n}는 친구가 몰래 낸 지원서로 연애 리얼리티 예능에 출연하게 됐다.\n사실 연애에는 별 관심이 없다.',
+  ev:[{a:20,q:'첫날 밤 투표 결과: {n}는 0표.',o:[['"오히려 좋아"','쿨한 반응이 방송 다음 날 화제가 됐다.',{star:2}],['다른 0표 출연자들과 모인다','"0표 클럽"이 결성됐다.',{club:2}],['카메라 보고 먹방을 시작한다','먹방 장면이 클립으로 돌았다.',{star:1,create:1}]]},
+   {a:20,q:'출연자 요리 대결 미션!',o:[['진지하게 1등을 노린다','요리 실력에 다들 놀랐다.',{star:1}],['0표 클럽과 팀을 짠다','팀워크로 우승!',{club:1}],['진행을 맡는다','MC보다 진행을 잘한다는 반응.',{mc:2}]]},
+   {a:20,q:'인터뷰: "이 프로그램에서 얻은 게 있다면?"',o:[['"평생 친구요"','시청자들이 같이 울었다.',{club:2}],['"제 자신이요"','명언으로 박제됐다.',{star:2}],['"촬영장 밥이 맛있었어요"','솔직함에 다들 웃었다.',{star:1,mc:1}]]},
+   {a:21,q:'방송이 끝나자 팔로워가 30만이 됐다.',o:[['일상 브이로그를 시작한다','구독자가 매일 늘어난다.',{star:2}],['0표 클럽 멤버들과 팟캐스트','첫 화부터 인기 순위 1위.',{club:2}],['예능 섭외를 받는다','고정 패널 자리를 얻었다.',{mc:2}]]},
+   {a:24,q:'광고 제의가 쏟아진다.',o:[['내가 진짜 쓰는 것만','신뢰도 높은 인플루언서가 됐다.',{star:1}],['친구들과 브랜드를 만든다','"0표 클럽" 굿즈가 완판됐다.',{club:2}],['방송 일에 집중','예능 출연이 늘었다.',{mc:1}]]}],
+  end:(s,p)=>(p.mc||0)>=4?'zero_mc':(p.club||0)>=6?'zero_club':'zero_star'},
+ {id:'food',n:'동네 맛집 사장님',hint:'사교 22, 체력 22',ok:s=>s.social>=22&&s.str>=22,sc:'shop',look:'food',intro:'{n}는 모아둔 돈으로 작은 가게를 열기로 했다.',
+  ev:[{a:22,q:'뭘 팔까?',o:[['떡볶이','국물 떡볶이로 정했다.',{x:{food:'떡볶이집'}}],['카페','원두부터 고르기 시작했다.',{x:{food:'카페'}}],['국밥','새벽부터 육수를 끓인다.',{x:{food:'국밥집'}}]]},
+   {a:22,q:'가게 인테리어는?',o:[['감성 가득 예쁘게','사진 찍으러 오는 손님이 많다.',{deco:2}],['깔끔하고 소박하게','음식에 집중하기로 했다.',{taste:1}],['셀프 인테리어','직접 칠하고 붙였다. 정이 간다.',{deco:1,str:1}]]},
+   {a:24,q:'레시피 연구, 어떻게?',o:[['새벽 시장부터 다닌다','재료가 다르니 맛이 다르다.',{taste:2}],['유행 메뉴를 따라 한다','반짝 인기.',{deco:1}],['할머니 비법을 전수받는다','할머니가 "이제 됐다" 하셨다.',{taste:2}]]},
+   {a:26,q:'맛집 프로그램 촬영 요청!',o:[['출연한다','방송 다음 날부터 줄이 생겼다.',{fame:2}],['거절, 단골 위주로','단골들이 의리를 지켜줬다.',{taste:1}],['방송용 메뉴를 급조한다','방송은 탔는데 메뉴가 헷갈린다.',{deco:1,fame:1}]]},
+   {a:29,q:'2호점을 내자는 제안이 왔다.',o:[['확장한다','직원이 열 명이 됐다.',{fame:1}],['한 곳만 지킨다','변함없는 맛.',{taste:1}],['밀키트를 판다','전국에서 주문이 온다.',{fame:1}]]}],
+  end:(s,p)=>(p.taste||0)+(p.fame||0)+V(s,'social')/5>=7?'food_line':(p.deco||0)>=3?'food_pretty':'food_legend'},
+ {id:'tarot',n:'타로 마스터',hint:'운 70, 지능 12 이하',ok:s=>s.luck>=70&&s.int<=12,sc:'tent',look:'tarot',intro:'{n}는 길에서 타로 카드 한 벌을 주웠다.\n왠지 카드가 말을 거는 것 같다.',
+  ev:[{a:20,q:'타로를 어떻게 배울까?',o:[['독학한다','해설서를 통째로 외웠다.',{hit:1}],['점집 할머니 제자로','할머니가 "눈빛이 좋다" 하셨다.',{hit:2}],['친구들 상대로 연습','친구들이 은근히 잘 맞는다고 한다.',{funny:1,social:1}]]},
+   {a:21,q:'첫 손님이 왔다!',o:[['진지하게 본다',()=>lucky()?{e:{hit:2},m:'소름 돋게 맞혔다. 손님이 지인을 데려왔다.'}:{e:{hit:0},m:'반쯤 맞았다. 손님이 애매하게 웃었다.'}],['아무 말 대잔치','손님이 배꼽 잡고 웃다 갔다.',{funny:2}],['고민 상담 위주로','손님이 "속이 다 시원해요" 했다.',{hit:1}]]},
+   {a:23,q:'유명 연예인의 매니저가 몰래 찾아왔다.',o:[['컴백 날짜를 점친다',()=>lucky(.8)?{e:{hit:2},m:'대박이 났다! 연예계에 소문이 퍼졌다.'}:{e:{funny:1},m:'날짜를 틀렸다. 그래도 매니저와 친구가 됐다.'}],['정중히 거절한다','비밀 유지로 신뢰를 얻었다.',{hit:1}],['행운의 부적을 그려준다','부적 그림이 너무 귀엽다고 화제.',{funny:1}]]},
+   {a:25,q:'타로 유튜브를 시작할까?',o:[['시작한다','첫 영상 조회수 10만.',{tube:1,funny:1}],['오프라인만 고집','예약이 석 달 밀렸다.',{hit:1}],['고양이와 함께 타로','고양이가 카드를 고르는 콘텐츠가 대박.',{tube:1,funny:1}]]},
+   {a:28,q:'본인 로또 번호를 점쳐볼까?',o:[['점쳐본다','하나도 안 맞았다. 이걸로 영상을 찍었다.',{funny:1}],['손님 운만 본다','프로다운 자세.',{hit:1}],['내 운은 내가 만든다','멋진 말을 남겼다.',{men:1}]]}],
+  end:(s,p)=>(p.hit||0)>=5?'tarot_star':(p.tube||0)>=1&&(p.funny||0)>=3?'tarot_tube':'tarot_lotto'},
+ {id:'fight',n:'격투기 선수',hint:'체력 35, 성깔 8',ok:s=>s.str>=35&&s.tmp>=8,sc:'ring',look:'fight',intro:'{n}는 동네 체육관에서 샌드백을 치다가 관장님 눈에 띄었다.',
+  ev:[{a:20,q:'관장님이 선수를 해보라고 한다.',o:[['정식 선수 등록','본격적인 훈련이 시작됐다.',{win:1}],['일단 취미로','즐겁게 운동했다.',{men:1}],['입담부터 연습','거울 보고 출사표를 연습했다.',{mouth:2}]]},
+   {a:21,q:'데뷔전 기자회견.',o:[['겸손하게','"예의 바른 신인" 기사.',{win:0}],['당당하게 도발','"화끈한 신인" 기사.',{mouth:2}],['랩으로 출사표','기자들이 박수를 쳤다.',{mouth:1,perform:1}]]},
+   {a:23,q:'타이틀 도전 기회!',o:[['하루 8시간 훈련','몸이 완성됐다.',{win:2,str:1}],['상대 영상을 분석','약점을 찾았다.',{win:1,int:1}],['SNS 설전부터','경기 전부터 티켓이 매진.',{mouth:2}]]},
+   {a:25,q:'경기 중 다리를 삐끗했다.',o:[['끝까지 싸운다',()=>V(S,'str')>=14?{e:{win:2},m:'버텨서 판정승!'}:{e:{win:0},m:'아쉽게 졌다. 관중이 기립박수를 쳤다.'}],['안전하게 기권한다','현명한 선택. 금방 회복했다.',{gym:1}],['관중에게 손 키스하며 퇴장','명장면으로 남았다.',{mouth:1}]]},
+   {a:29,q:'은퇴를 고민 중이다.',o:[['한 판만 더','마지막 경기를 준비한다.',{win:1}],['체육관을 차린다','"{n} 짐" 간판을 걸었다.',{gym:2}],['예능에 진출한다','첫 출연부터 웃음이 터졌다.',{mouth:2}]]}],
+  end:(s,p)=>(p.win||0)+V(s,'str')/5>=8?'fight_champ':(p.mouth||0)>=5?'fight_mouth':'fight_gym'},
+ {id:'coach',n:'자기계발 강사',hint:'사교 25, 매력 20, 끼 15',ok:s=>s.social>=25&&s.cha>=20&&s.perform>=15,sc:'stage',look:'coach',intro:'{n}는 "나도 남들에게 동기부여를 줄 수 있다"며 강연을 시작했다.',
+  ev:[{a:22,q:'첫 강연 주제는?',o:[['아침 5시 기상법','제목은 그럴듯하다.',{fan:1}],['실패해도 괜찮아','진심이 전해졌다.',{fan:1,men:1}],['MBTI로 보는 인생','반응이 뜨겁다.',{fan:1,social:1}]]},
+   {a:23,q:'첫 강연장에 온 사람: 3명.',o:[['숏폼 영상을 시작한다','30초 명언 영상이 퍼졌다.',{fan:2}],['꾸준히 오프라인 강연','한 명씩 팬이 늘었다.',{fan:1}],['엄마에게 홍보를 부탁한다','엄마 친구들이 단체로 왔다.',{mom:1}]]},
+   {a:25,q:'출판사에서 책 제의가 왔다!',o:[['직접 쓴다','밤새 원고를 썼다.',{fan:2}],['대필 작가에게 맡긴다','책은 나왔는데 내용을 잘 모른다.',{fake:1}],['아직 이르다며 거절','내공을 더 쌓기로 했다.',{}]]},
+   {a:27,q:'강연 주제는 "5시 기상"인데 사실 {n}는 10시에 일어난다.',o:[['솔직하게 고백한다','"인간적이다"라며 팬이 늘었다.',{fan:1,fake:-1}],['비밀로 한다','알람을 다섯 개 맞췄다.',{fake:2}],['진짜로 5시에 일어나본다','사흘 만에 포기했다.',{men:1}]]},
+   {a:30,q:'대형 강연장 섭외!',o:[['수락한다','5천 명 앞에 섰다.',{fan:1}],['동네 도서관 강연을 지킨다','엄마가 오늘도 맨 앞줄.',{mom:1}],['무료 강연을 연다','학생들이 몰려왔다.',{fan:1}]]}],
+  end:(s,p)=>(p.fan||0)>=5?'coach_best':(p.fake||0)>=2?'coach_irony':'coach_mom'},
+ {id:'farm',n:'귀농 청년',hint:'멘탈 35',ok:s=>s.men>=35,sc:'farm',look:'farm',intro:'{n}는 도시 생활에 지쳐 시골로 내려왔다.\n공기가 맛있다.',
+  ev:[{a:24,q:'뭘 키울까?',o:[['딸기','비닐하우스를 세웠다.',{crop:1}],['감자','튼튼한 감자가 자란다.',{crop:1,str:1}],['일단 텃밭부터','상추가 잘 자란다. 고양이가 놀러 왔다.',{cat:1}]]},
+   {a:25,q:'마을 어르신들이 반겨준다.',o:[['농사 비법을 배운다','"젊은 사람이 싹싹하네."',{crop:2}],['시골 일상을 촬영한다','영상 분위기가 좋다는 댓글.',{vlog:2}],['길고양이 밥을 챙긴다','고양이들이 문 앞에 줄을 선다.',{cat:2}]]},
+   {a:26,q:'태풍이 온다!',o:[['밤새 하우스를 지킨다','무사히 지켜냈다.',{crop:1,str:-1}],['하늘에 맡긴다',()=>lucky()?{e:{crop:1},m:'태풍이 비껴갔다!'}:{e:{crop:-1},m:'조금 피해를 입었다. 마을 사람들이 도와줬다.'}],['태풍 대비 브이로그','유익하다는 반응.',{vlog:1}]]},
+   {a:28,q:'첫 수확! 어떻게 팔까?',o:[['직거래 장터','단골이 생겼다.',{crop:1,social:1}],['온라인 라이브 판매','10분 만에 완판.',{vlog:2}],['이웃과 나눠 먹는다','동네 인심이 최고가 됐다.',{cat:1,men:1}]]},
+   {a:31,q:'고양이가 또 한 마리 왔다.',o:[['받아준다','이제 일곱 마리.',{cat:2}],['이웃에게 입양 보낸다','이웃집에서 잘 지낸다.',{social:1}],['고양이 계정을 만든다','고양이 팔로워가 더 많다.',{vlog:1,cat:1}]]}],
+  end:(s,p)=>(p.crop||0)>=5?'farm_berry':(p.vlog||0)>=4?'farm_vlog':'farm_cat'},
+ {id:'nomad',n:'세계여행 노마드',hint:'사교 22, 운 60',ok:s=>s.social>=22&&s.luck>=60,sc:'beach',look:'nomad',intro:'{n}는 배낭 하나 메고 비행기에 올랐다.',
+  ev:[{a:21,q:'첫 여행지는?',o:[['동남아 배낭여행','쌀국수가 맛있다.',{}],['유럽 기차여행','기차표가 생각보다 비싸다.',{broke:1}],['남미 대륙 횡단','고산병과 싸웠다.',{broke:1,str:1}]]},
+   {a:22,q:'숙소에서 만난 여행자가 같이 다니자고 한다.',o:[['같이 간다','평생 친구가 생겼다.',{social:1}],['혼자가 편하다','여행 일기를 썼다.',{write:1}],['연락처만 교환','나중에 다른 나라에서 우연히 만났다.',{}]]},
+   {a:24,q:'여행 경비가 떨어져 간다.',o:[['현지에서 알바','게스트하우스 스태프가 됐다.',{settle:1}],['여행 글을 연재한다','원고료가 들어왔다.',{write:2}],['엄마 찬스','엄마가 "마지막이다" 했다.',{broke:2}]]},
+   {a:26,q:'발리 바다에서 서핑을 배웠다.',o:[['완전히 빠진다','매일 파도를 탄다.',{settle:2}],['사진과 글로 남긴다','여행 계정 팔로워가 늘었다.',{write:1}],['다음 나라로','또 비행기표를 샀다.',{broke:1}]]},
+   {a:29,q:'돌아갈까, 남을까?',o:[['여행 책을 쓴다','출판 계약을 했다.',{write:2}],['여기 정착한다','바닷가 작은 가게를 알아본다.',{settle:2}],['다음 나라 비행기표 결제','잔고를 확인하지 않았다.',{broke:2}]]}],
+  end:(s,p)=>(p.write||0)>=4?'nomad_writer':(p.settle||0)>=3?'nomad_surf':'nomad_home'},
+ {id:'pet',n:'반려동물 크리에이터',hint:'창작 20, 멘탈 25',ok:s=>s.create>=20&&s.men>=25,sc:'out',look:'pet',intro:'{n}는 유기견 보호소 봉사를 갔다가 한 강아지와 눈이 마주쳤다.',
+  ev:[{a:21,q:'그 강아지, 어떻게 할까?',o:[['입양한다','오늘부터 가족이다.',{dog:2}],['임시 보호부터','결국 정이 들었다.',{dog:1}],['봉사를 계속한다','강아지들이 {n}만 보면 꼬리를 흔든다.',{groom:1}]]},
+   {a:21,q:'강아지 이름을 정하자.',o:[['콩이','콩이가 꼬리를 흔들었다.',{x:{pet:'콩이'}}],['두부','두부가 하품을 했다.',{x:{pet:'두부'}}],['치즈','치즈가 짖었다. 마음에 드나 보다.',{x:{pet:'치즈'}}]]},
+   {a:23,q:'애견 미용 자격증을 딸까?',o:[['딴다','{pet}가 첫 손님이 됐다.',{groom:2}],['영상 편집을 배운다','{pet} 영상 퀄리티가 올라갔다.',{dog:1}],['둘 다 한다','바쁘지만 즐겁다.',{groom:1,dog:1}]]},
+   {a:25,q:'{pet}의 산책 영상이 갑자기 조회수 50만!',o:[['채널을 키운다','{pet} 팬클럽이 생겼다.',{dog:2}],['조용히 지낸다','평화로운 산책이 계속된다.',{groom:1}],['{pet} 굿즈를 만든다','수익금으로 보호소에 사료를 보냈다.',{dog:1,men:1}]]},
+   {a:28,q:'동네 애견 미용실이 매물로 나왔다.',o:[['인수한다','"{pet}네 미용실" 간판을 걸었다.',{groom:2}],['채널에 집중','{pet}가 광고를 찍었다.',{dog:1}],['보호소 후원을 시작한다','매달 사료 트럭을 보낸다.',{men:1}]]}],
+  end:(s,p)=>(p.dog||0)>=5?'pet_star':(p.groom||0)>=4?'pet_salon':'pet_family'},
+ {id:'sci',n:'과학자',hint:'지능 45',ok:s=>s.int>=45,sc:'lab',look:'sci',intro:'{n}는 대학 연구실에 들어갔다.\n흰 가운이 생각보다 잘 어울린다.',
+  ev:[{a:22,q:'연구 주제는?',o:[['우주','망원경 앞에서 밤을 새운다.',{paper:1}],['신약 개발','실험 노트가 쌓여간다.',{paper:1}],['고양이는 왜 상자를 좋아할까','교수님이 잠시 할 말을 잃었다.',{weird:2}]]},
+   {a:24,q:'실험이 또 실패했다.',o:[['100번 더 한다','101번째에 성공했다.',{paper:2}],['실패 원인을 분석한다','새로운 사실을 발견했다.',{paper:1,int:1}],['실패작으로 다른 걸 만든다','이상한데 쓸모 있는 물건이 나왔다.',{weird:1}]]},
+   {a:26,q:'해외 연구소에서 스카우트 제안.',o:[['간다','세계적인 팀에 합류했다.',{paper:2}],['남는다','후배들과 연구를 이어간다.',{paper:1}],['차고에서 혼자 발명한다','차고가 발명품으로 가득 찼다.',{weird:2}]]},
+   {a:29,q:'연구비가 끊길 위기!',o:[['논문으로 증명한다','유명 학술지에 실렸다.',{paper:1}],['크라우드펀딩','이상한 연구를 응원하는 사람이 많았다.',{weird:1,social:1}],['컵라면으로 버틴다','라면 맛 순위를 매기게 됐다.',{paper:1}]]},
+   {a:33,q:'국제 학회 발표 날.',o:[['정석대로 발표','질문이 끊이지 않았다.',{paper:1}],['직접 만든 노래로 발표','기립박수. 영상이 퍼졌다.',{weird:2}],['실물 시연','시연 중 작게 펑! 다들 웃었다.',{weird:1}]]}],
+  end:(s,p)=>(p.paper||0)>=6&&V(s,'int')>=16?'sci_nobel':(p.weird||0)>=5?'sci_ig':'sci_patent'},
+ {id:'fire',n:'소방관',hint:'체력 30, 멘탈 20',ok:s=>s.str>=30&&s.men>=20,sc:'fire',look:'fire',intro:'{n}는 소방관이 되기로 했다.\n어릴 때 본 소방차가 아직도 제일 멋있다.',
+  ev:[{a:21,q:'소방학교 체력 시험!',o:[['끝까지 전력으로 달린다','동기 중 1등으로 들어왔다.',{rescue:1,str:1}],['페이스를 조절한다','요령 있게 통과했다.',{rescue:1,int:1}],['동기들을 응원하며 같이 간다','전원 합격! 팀워크 최고.',{team:2}]]},
+   {a:22,q:'첫 출동. 고양이가 나무에서 못 내려온다.',o:[['직접 올라간다','고양이를 품에 안고 내려왔다.',{rescue:1}],['사다리차를 부른다','안전하게 구조 완료.',{rescue:1,int:1}],['간식으로 유인한다','고양이가 츄르에 넘어왔다.',{kind:1}]]},
+   {a:24,q:'동네 초등학교 안전 교육 날.',o:[['열정 가득 강의','아이들이 소화기 사용법을 완벽히 익혔다.',{kind:2}],['소방차 탑승 체험','아이들 눈이 반짝반짝.',{kind:1}],['율동으로 가르친다','"119 송"이 학교 유행가가 됐다.',{kind:1,perform:1}]]},
+   {a:27,q:'큰 화재 현장! 모두 무사히 대피시켜야 한다.',o:[['앞장서서 진입',()=>V(S,'str')>=13?{e:{rescue:3},m:'모두 무사히 구조했다! 다친 사람 없음.'}:{e:{rescue:1},m:'동료들과 함께 모두 무사히 대피시켰다.'}],['지휘를 돕는다','현장 지휘가 깔끔했다는 평가.',{team:2}],['주민 대피를 안내한다','할머니 한 분을 업고 나왔다.',{rescue:1,kind:1}]]},
+   {a:31,q:'진급 시험 공고가 떴다.',o:[['진급에 도전','합격! 팀을 이끌게 됐다.',{lead:1}],['현장을 지킨다','여전히 제일 먼저 출동한다.',{rescue:1}],['소방 안전 유튜브를 시작','"생활 안전 꿀팁" 영상이 인기다.',{kind:1}]]}],
+  end:(s,p)=>(p.rescue||0)>=5?'fire_hero':(p.lead||0)>=1&&(p.team||0)>=2?'fire_chief':(p.kind||0)>=3?'fire_school':'fire_chief'},
+ {id:'pilot',n:'파일럿',hint:'지능 30, 멘탈 25',ok:s=>s.int>=30&&s.men>=25,sc:'sky',look:'pilot',intro:'{n}는 하늘을 나는 사람이 되기로 했다.\n항공대 합격 통지서를 받았다.',
+  ev:[{a:21,q:'첫 비행 훈련!',o:[['교과서대로 차근차근','교관이 "안정감 최고"라고 했다.',{skill:2}],['과감하게 조종','착륙이 살짝 쿵. 그래도 합격.',{skill:1}],['긴장해서 손이 떨린다','교관이 "처음엔 다 그래" 하며 웃었다.',{skill:1,men:1}]]},
+   {a:23,q:'야간 비행 시험.',o:[['계기판을 믿는다','완벽하게 통과했다.',{skill:2}],['감을 믿는다',()=>lucky()?{e:{skill:2},m:'감이 정확했다!'}:{e:{skill:0},m:'재시험. 다음엔 계기판을 믿기로.'}],['동기와 시뮬레이터 특훈','둘 다 합격!',{skill:1,social:1}]]},
+   {a:25,q:'부기장 첫 비행. 기내 방송을 해야 한다.',o:[['정석대로','깔끔한 방송.',{skill:1}],['유쾌하게','승객들이 박수를 쳤다. 영상이 퍼졌다.',{fun:2}],['3개 국어로','외국인 승객들이 감동했다.',{skill:1,int:1}]]},
+   {a:28,q:'난기류! 승객들이 불안해한다.',o:[['침착하게 안내 방송','"목소리 들으니 안심됐다"는 후기.',{skill:2}],['기장과 완벽한 호흡','부드럽게 빠져나왔다.',{skill:1}],['농담으로 분위기를 푼다','승객들이 웃는 사이 난기류가 끝났다.',{fun:1}]]},
+   {a:32,q:'기장 승급 심사.',o:[['도전한다','심사 준비에 몰두했다.',{skill:1}],['비행 교관 제안을 받아들인다','후배들을 가르치게 됐다.',{teach:2}],['기내 방송 콘텐츠를 계속한다','항공사 공식 홍보대사가 됐다.',{fun:1}]]}],
+  end:(s,p)=>(p.teach||0)>=2?'pilot_teach':(p.fun||0)>=3?'pilot_fun':'pilot_captain'},
+ {id:'astro',n:'우주비행사',hint:'지능 40, 체력 25',ok:s=>s.int>=40&&s.str>=25,sc:'space',look:'astro',intro:'{n}는 어릴 때부터 밤하늘만 보면 설렜다.\n우주비행사 선발 공고가 떴다.',
+  ev:[{a:23,q:'우주비행사 선발에 지원할까?',o:[['바로 지원한다','서류 합격!',{a:1}],['체력부터 만든다','매일 10km를 달렸다.',{a:1,str:1}],['친구랑 같이 지원','둘 다 1차 합격!',{social:1,a:1}]]},
+   {a:24,q:'무중력 훈련. 속이 울렁거린다.',o:[['참고 버틴다','교관이 엄지를 들었다.',{a:1}],['무중력에서 춤을 춘다','훈련 영상이 화제가 됐다.',{fun:1}],['비닐봉지를 꼭 쥔다','무사히 넘겼다.',{a:1}]]},
+   {a:26,q:'우주정거장 임무 배정! 가져갈 개인 물품은?',o:[['가족사진','창밖의 지구와 함께 찍었다.',{a:1}],['우주용 김치','동료들이 김치에 중독됐다.',{fun:1}],['엄마가 싸준 김','무중력에서 김가루가 둥둥.',{fun:1}]]},
+   {a:27,q:'우주정거장에 고장 발생!',o:[['직접 수리한다',()=>V(S,'int')>=15?{e:{a:2},m:'혼자서 완벽하게 고쳤다!'}:{e:{a:1},m:'동료들과 함께 고쳤다.'}],['지상팀과 침착하게 교신','교과서 같은 대응이라는 평가.',{a:1}],['수리 과정을 생중계','전 세계 학생들이 지켜봤다.',{fun:2}]]},
+   {a:30,q:'지구로 귀환. 다음은?',o:[['달 탐사에 지원한다','최종 후보에 올랐다.',{moon:2}],['과학 강연을 다닌다','아이들 장래희망 1위가 우주비행사가 됐다.',{fun:1}],['우주 브이로그를 올린다','조회수가 우주로 갔다.',{fun:1}]]}],
+  end:(s,p)=>(p.moon||0)>=2&&(p.a||0)>=4?'astro_moon':(p.fun||0)>=3?'astro_tube':'astro_station'},
+ {id:'racer',n:'카레이서',hint:'체력 25, 게임 25',ok:s=>s.str>=25&&s.game>=25,sc:'track',look:'racer',intro:'{n}는 동네 카트장에서 코스 기록을 갈아치웠다.\n레이싱팀에서 연락이 왔다.',
+  ev:[{a:20,q:'레이싱팀 스카우트 제의!',o:[['바로 입단','드라이버 수트를 받았다.',{speed:1}],['정비부터 배운다','엔진 소리만 들어도 상태를 안다.',{tech:2}],['레이싱 게임으로 코스를 외운다','실제 코스를 눈 감고도 그린다.',{speed:1,game:1}]]},
+   {a:22,q:'첫 프로 레이스, 출발 순위 꼴찌.',o:[['공격적으로 추월',()=>lucky()?{e:{speed:2},m:'12대 추월! 포디움에 올랐다.'}:{e:{speed:0},m:'스핀! 그래도 끝까지 완주했다.'}],['차분하게 순위를 올린다','7위로 완주.',{speed:1}],['타이어 아끼기 전략','막판 스퍼트로 5위.',{tech:1,speed:1}]]},
+   {a:24,q:'팀 수석 정비사가 은퇴했다.',o:[['직접 정비한다','차가 더 빨라졌다.',{tech:2}],['새 정비사를 영입','팀이 더 단단해졌다.',{speed:1}],['정비 학교에 다닌다','자격증을 땄다.',{tech:1,int:1}]]},
+   {a:26,q:'빗속 레이스!',o:[['과감하게 직진','빗속의 여왕이라는 별명이 생겼다.',{speed:2}],['레인 타이어로 교체','완벽한 타이밍.',{tech:1,speed:1}],['침착하게 따라간다','안정적으로 3위.',{speed:1}]]},
+   {a:29,q:'국제 대회 초청!',o:[['드라이버로 출전','세계 무대에 섰다.',{speed:1}],['팀 감독 겸 엔지니어로','팀을 직접 이끈다.',{tech:2}],['팬 사인회부터','굿즈가 완판됐다.',{fan:1}]]}],
+  end:(s,p)=>(p.speed||0)>=5?'racer_champ':(p.tech||0)>=4?'racer_boss':'racer_star'},
+ {id:'teacher',n:'초등학교 선생님',hint:'지능 15, 사교 15',ok:s=>s.int>=15&&s.social>=15,sc:'school',look:'teacher',intro:'{n}는 임용 시험에 합격했다!\n첫 담임은 3학년 2반.',
+  ev:[{a:23,q:'첫 출근 전날 밤. 뭘 준비할까?',o:[['수업 계획을 꼼꼼하게','계획표가 노트 한 권.',{admin:1}],['재밌는 수업 게임 연구','아이들이 쉬는 시간에도 하자고 조른다.',{fun:2}],['아이들 이름부터 외운다','첫날부터 이름을 불러주니 아이들이 놀랐다.',{love:2}]]},
+   {a:24,q:'반에서 제일 장난꾸러기가 또 사고를 쳤다.',o:[['따로 불러 이야기를 듣는다','사실은 관심받고 싶었다고 한다.',{love:2}],['반 전체 규칙을 같이 만든다','규칙 지키기 대장이 됐다.',{admin:1}],['그 장난을 수업에 활용','장난꾸러기가 수업 도우미가 됐다.',{fun:1}]]},
+   {a:27,q:'학예회 준비!',o:[['반 전체 뮤지컬','학부모들이 기립박수.',{fun:2}],['아이들이 직접 기획','엉망진창인데 다들 행복했다.',{love:1}],['무난하게 합창','실수 없이 깔끔하게.',{admin:1}]]},
+   {a:31,q:'교무부장을 맡아달라고 한다.',o:[['맡는다','학교 행사가 다 깔끔해졌다.',{admin:2}],['담임만 하고 싶다','올해도 아이들과 함께.',{love:1}],['수업 영상을 올려본다','"이 선생님 반 하고 싶다" 댓글.',{fun:1}]]},
+   {a:36,q:'첫 제자가 어른이 되어 찾아왔다.',o:[['밥을 사 준다','"선생님 덕분에 꿈이 생겼어요."',{love:1}],['같이 사진을 찍는다','교무실 책상에 사진이 하나 늘었다.',{love:1}],['교사가 되겠다는 고민을 들어준다','제자가 같은 학교로 발령받았다.',{admin:1,love:1}]]}],
+  end:(s,p)=>(p.admin||0)>=4?'teacher_principal':(p.fun||0)>=4?'teacher_tube':'teacher_love'},
+ {id:'nurse',n:'간호사',hint:'체력 13, 멘탈 15',ok:s=>s.str>=13&&s.men>=15,sc:'hosp',look:'nurse',intro:'{n}는 간호사 면허를 땄다.\n첫 출근 병동은 내과.',
+  ev:[{a:22,q:'첫 근무. 병동이 정신없다.',o:[['선배를 따라다니며 메모','수첩 한 권이 꽉 찼다.',{skill:2}],['환자 이름부터 외운다','환자들이 {n}만 찾는다.',{care:2}],['체력으로 버틴다','만보기가 2만 보를 찍었다.',{skill:1}]]},
+   {a:24,q:'밤 근무 중, 할머니 환자가 잠을 못 주무신다.',o:[['말동무가 되어 드린다','할머니 젊은 시절 이야기를 들었다.',{care:2}],['따뜻한 보리차를 드린다','금방 곤히 잠드셨다.',{care:1}],['선배에게 조언을 구한다','좋은 방법을 배웠다.',{skill:1}]]},
+   {a:27,q:'응급실 지원 요청!',o:[['간다','침착한 대처로 칭찬받았다.',{skill:2}],['병동을 지킨다','병동이 평화롭다.',{care:1}],['신규 간호사 교육을 맡는다','후배들이 잘 따른다.',{lead:1}]]},
+   {a:31,q:'다음 커리어는?',o:[['전문 간호사 과정 도전','합격! 실력이 한 단계 올랐다.',{skill:2}],['수간호사 트랙','팀을 이끌기 시작했다.',{lead:2}],['해외 의료 봉사','먼 나라에서 많은 사람을 만났다.',{care:2}]]},
+   {a:36,q:'후배가 그만두고 싶다고 한다.',o:[['커피 한잔하며 이야기','후배가 마음을 다잡았다.',{lead:1,care:1}],['근무표부터 바꾼다','병동 전체 분위기가 좋아졌다.',{lead:2}],['내 신규 시절 이야기를 해준다','둘 다 웃다가 울었다.',{care:1}]]}],
+  end:(s,p)=>(p.lead||0)>=4?'nurse_head':(p.skill||0)>=5?'nurse_er':'nurse_care'},
+ {id:'bank',n:'은행원',hint:'지능 16, 멘탈 12',ok:s=>s.int>=16&&s.men>=12,sc:'office',look:'bank',intro:'{n}는 은행에 입사했다.\n첫 발령지는 동네 지점 창구.',
+  ev:[{a:24,q:'첫 창구 업무.',o:[['정확하게, 천천히','실수 0건.',{trust:2}],['빠르게 처리한다','대기 번호가 쭉쭉 줄었다.',{sales:1}],['웃으며 스몰토크','단골 손님이 생겼다.',{trust:1,social:1}]]},
+   {a:26,q:'할머니 고객이 수상한 송금을 하려 한다. 보이스피싱 같다!',o:[['바로 막는다','할머니 돈을 지켰다. 경찰서에서 감사장을 받았다.',{trust:3}],['지점장님께 알린다','팀플레이로 막아냈다.',{trust:2}],['차 한잔 드리며 차근차근 설명','할머니가 손을 꼭 잡아주셨다.',{trust:2}]]},
+   {a:29,q:'이번 분기 펀드 판매 목표가 높다.',o:[['고객에게 맞는 것만 권한다','실적은 보통, 신뢰는 최고.',{trust:1}],['열심히 영업한다','목표 달성!',{sales:2}],['동네 재테크 강의를 연다','강의 듣고 계좌를 튼 사람이 많다.',{sales:1,trust:1}]]},
+   {a:33,q:'본점 발령 제안.',o:[['간다','본점 기획팀에 합류했다.',{sales:1}],['동네 지점에 남는다','단골 할머니들이 떡을 돌렸다.',{trust:1}],['금융 교육 담당을 자원한다','초등학생 용돈 교실이 인기다.',{trust:1}]]},
+   {a:38,q:'지점장 승진 심사.',o:[['도전한다','최연소 지점장 후보.',{sales:1}],['창구에 남는다','"역시 {n} 계장님" 소리를 듣는다.',{trust:1}],['본부 전략팀 지원','큰 그림을 그리게 됐다.',{sales:2}]]}],
+  end:(s,p)=>(p.sales||0)>=4?'bank_exec':(p.trust||0)>=6?'bank_hero':'bank_calm'},
+ {id:'hair',n:'헤어 디자이너',hint:'매력 11, 창작 11',ok:s=>s.cha>=11&&s.create>=11,sc:'shop',look:'hair',intro:'{n}는 미용 학원에 등록했다.\n가위 소리가 좋다.',
+  ev:[{a:20,q:'미용 학원 첫 수업.',o:[['기본기부터 탄탄하게','마네킹 머리를 100번 잘랐다.',{skill:2}],['유행 스타일 연구','SNS 스타일 계정을 다 팔로우했다.',{trend:2}],['친구 머리로 연습','친구가 생각보다 만족했다.',{skill:1}]]},
+   {a:22,q:'첫 손님이 "알아서 해주세요"라고 한다.',o:[['상담부터 꼼꼼히','손님이 "이게 제가 원하던 거예요!"',{skill:1}],['과감한 변신','손님이 거울 보고 소리를 질렀다. 좋은 쪽으로.',{trend:2}],['무난하게 다듬기','재방문 예약을 잡았다.',{skill:1}]]},
+   {a:25,q:'헤어쇼에 나갈 기회가 왔다!',o:[['출전한다','신인상을 받았다.',{trend:2}],['선배 어시스턴트로','현장에서 엄청 배웠다.',{skill:1}],['매장을 지킨다','단골이 더 늘었다.',{shop:1}]]},
+   {a:28,q:'내 가게를 열까?',o:[['연다','"{n} 헤어" 간판을 걸었다.',{shop:2}],['유명 샵 수석 디자이너로','예약이 한 달 밀렸다.',{trend:1}],['출장 미용을 다닌다','요양원 어르신들이 제일 반긴다.',{skill:1}]]},
+   {a:33,q:'단골 손님이 연예인을 소개해줬다.',o:[['전담 디자이너가 된다','시상식 헤어를 맡았다.',{trend:2}],['동네 손님이 먼저','동네 사람들이 의리 있다고 칭찬한다.',{shop:1}],['헤어 유튜브를 시작한다','"집에서 앞머리 자르기" 영상이 대박.',{trend:1}]]}],
+  end:(s,p)=>(p.trend||0)>=6?'hair_star':(p.shop||0)>=2?'hair_shop':'hair_master'},
+ {id:'calm',n:'평범의 끝판왕',hint:'비밀',hidden:1,ok:s=>['int','str','cha','men','otaku','game','create','social','perform'].every(k=>s[k]>=5&&s[k]<=25),sc:'out',look:'calm',intro:'{n}의 능력치는 전부 딱 중간.\n특별한 건 없지만, 모자란 것도 없다.',
+  ev:[{a:25,q:'주말 아침. 뭐 할까?',o:[['빨래를 넌다','햇볕 냄새가 좋다.',{}],['동네 산책','붕어빵 가게가 새로 생겼다.',{}],['늦잠','최고다.',{}]]},
+   {a:32,q:'친구가 "요즘 어때?" 하고 묻는다.',o:[['"그냥 그래"','그냥 그런 게 좋다.',{}],['"좋아"','진짜로 좋다.',{}],['"너는?"','친구 이야기를 오래 들어줬다.',{}]]},
+   {a:40,q:'평범한 하루가 지나간다.',o:[['저녁엔 라면','계란 하나 톡.',{}],['엄마에게 전화','엄마 목소리가 밝다.',{}],['일찍 잔다','내일도 평범하겠지.',{}]]}],
+  end:()=>'hidden_calm'}
+
+];
+
+const END={
+ fan_named:{t:'네임드 홈마',sc:'stage',lk:'fanCam',d:'{n}의 직찍 한 장에 리트윗 5만. 콘서트장에서 다른 팬들이 먼저 알아보고 인사한다.\n최애보다 내 계정 팔로워가 늘어나는 중.'},
+ fan_broke:{t:'빚더미 덕후',sc:'rain',lk:'fanBroke',d:'팬싸 30번, 대출 7건. 최애도 은행도 {n}를 알아본다.\n지금은 편의점 알바로 갚는 중. 매장 BGM은 늘 최애 노래.'},
+ fan_rich:{t:'금수저 덕후',sc:'gold',lk:'fanRich',d:'월드투어 전 회차를 비즈니스석으로 따라다녔다.\n집에서 보내주는 용돈이 곧 덕질 예산.'},
+ fan_life:{t:'평생 현역 덕후',sc:'night',lk:'fan',d:'직업란은 여전히 무직.\n그래도 타임라인이 곧 {n}의 인생이고, {n}는 꽤 행복하다.'},
+ fan_quit:{t:'탈덕 후 갓생',sc:'office',lk:'fanQuit',d:'탈덕 장문을 올린 다음 날, 토익 학원에 등록했다.\n서른한 살 신입사원. 가끔 옛날 직캠을 몰래 본다.'},
+ lotto_save:{t:'이자로 사는 백수',sc:'money',lk:'rich',d:'23억을 전부 묶어두고 매달 이자만 600만 원.\n직업란엔 "무직(행복)".'},
+ lotto_house:{t:'영 앤 리치 건물주',sc:'money',lk:'rich',d:'아파트에 건물까지.\n동창회에 나가면 다들 부동산 얘기만 묻는다.'},
+ lotto_broke:{t:'탕진잼 엔딩',sc:'rain',lk:'broke',d:'몇 년 만에 통장 잔고 4,200원.\n그래도 하와이 사진은 남았다. 다시 로또를 사며 생각한다. 한 번 됐으면 두 번도 되겠지.'},
+ lotto_angel:{t:'익명의 기부 천사',sc:'night',lk:'angel',d:'남은 돈 대부분을 아이들에게 기부했다.\n{n}가 세운 공부방에서 매년 장학생이 나온다.'},
+ stream_big:{t:'대박 스트리머',sc:'room',lk:'stream',d:'동시 시청자 5만. 게임사가 먼저 협업 연락을 해 온다.\n후원 알림 소리에 잠이 안 올 지경.'},
+ stream_flop:{t:'쪽박 스트리머',sc:'night',lk:'streamSad',d:'평균 시청자 3명. 그중 2명은 엄마와 {n}의 부계정이다.\n남은 1명은 7년째 매일 와 주는 찐팬. 오늘도 방송 켠다.'},
+ stream_drama:{t:'저격 대전 끝 은퇴',sc:'rain',lk:'streamSad',d:'논란이 커뮤니티 대전으로 번졌다. 사과문 세 번 쓰고 방송을 접었다.\n지금은 동네 PC방 사장님. 손님들이 "혹시 그분…?" 하고 묻는다.'},
+ yt_big:{t:'골드버튼 유튜버',sc:'room',lk:'yt',d:'{yt} 채널 구독자 100만 돌파.\n어릴 때 휴대폰으로 찍던 영상이 직업이 됐다.'},
+ yt_flop:{t:'조회수 12회',sc:'night',lk:'ytSad',d:'영상 214개, 평균 조회수 12회.\n대신 그 편집 실력으로 방송국 편집팀에 취직했다. 남의 영상은 잘 터진다.'},
+ yt_scandal:{t:'뒷광고 폭로',sc:'rain',lk:'ytSad',d:'"광고 아니에요"라던 영상이 들켰다. 구독 취소 30만.\n사과 영상이 채널 역대 조회수 1위가 됐다. 인생 참 모를 일이다.'},
+ office_normal:{t:'무난한 정년퇴직',sc:'office',lk:'office',d:'큰 사고도, 큰 행운도 없이 정년까지.\n송별회 케이크가 꽤 맛있었다.'},
+ office_stock:{t:'주식으로 전 재산 날림',sc:'rain',lk:'officeSad',d:'"이번엔 진짜야"라는 말을 열한 번 믿었다. 계좌는 파란색.\n그래도 주식 망한 썰을 블로그에 올렸더니 인기 연재가 됐다.'},
+ office_chicken:{t:'치킨집 사장님',sc:'shop',lk:'chicken',d:s=>V(s,'social')+V(s,'str')+s.luck/10>=16?'퇴직금으로 차린 치킨집이 동네 맛집이 됐다.\n배달앱 리뷰 별점 4.9.':'퇴직금으로 치킨집을 차렸다.\n같은 골목에 치킨집이 세 개 더 생겼다.\n그래도 단골 꼬마들이 "사장님 치킨이 제일 맛있어요" 한다. 오늘도 튀긴다.'},
+ office_fire:{t:'코인 떡상 파이어족',sc:'money',lk:'fire',d:'대출까지 끌어 넣은 코인이 떡상했다.\n서른두 살에 사직서를 냈다. 지금은 제주도에서 귤 농사 중.'},
+ svc_fight:{t:'손님과 대판 싸우고 퇴사',sc:'rain',lk:'svcFight',d:'진상 손님과의 설전 영상이 조회수 300만.\n회사에선 잘렸지만 {n}는 밈이 됐다. 지금은 "참지 않는 점원" 굿즈가 팔린다.'},
+ svc_king:{t:'전설의 영업왕',sc:'shop',lk:'svcKing',d:'{n}가 추천하면 무조건 팔린다.\n3년 연속 전국 매출 1위, 본사에서 강연 요청이 온다.'},
+ svc_normal:{t:'베테랑 매니저',sc:'shop',lk:'svc',d:'진상도, 실적 압박도 이제는 웃으며 넘긴다.\n후배들이 제일 믿고 따르는 매니저.'},
+ chae_ceo:{t:'그룹 회장 취임',sc:'gold',lk:'ceo',d:'위기를 직접 수습한 {n}는 이사회 만장일치로 회장이 됐다.\n경제 신문 1면에 얼굴이 실렸다.'},
+ chae_heir:{t:'월급 받는 상속녀',sc:'gold',lk:'heir',d:'경영은 전문 경영인에게 맡기고 배당금으로 산다.\n직함은 "고문". 하는 일은 잘 모른다.'},
+ chae_fall:{t:'재벌가 몰락',sc:'rain',lk:'broke',d:'그룹은 공중분해됐다. {n}는 평생 처음으로 버스 카드를 충전해 봤다.\n생각보다 버스가 재밌다. 떡볶이는 원래 이렇게 맛있는 거였나?'},
+ idol_legend:{t:'국민 아이돌',sc:'stage',lk:'idolStar',d:'음원 차트 올킬, 연말 대상.\n{n}의 이름을 모르는 사람이 없다.'},
+ idol_scandal:{t:'대세 아이돌, 그리고 병크',sc:'rain',lk:'idolSad',d:'인기 정점에서 새벽 감성 글이 캡처됐다. 자필 사과문이 최다 조회 게시물이 됐다.\n1년 쉬고 돌아온 복귀 무대에서 팬들이 떼창으로 반겨줬다.'},
+ idol_quiet:{t:'존재감 없는 멤버',sc:'stage',lk:'idol',d:'방송 분량은 늘 3초.\n하지만 그룹이 워낙 잘돼서 정산은 두둑하다. 조용한 부자.'},
+ idol_actor:{t:'배우 전향',sc:'night',lk:'actor',d:'드라마 조연으로 시작해 주연까지.\n이제 사람들은 {n}가 아이돌이었다는 걸 잘 모른다.'},
+ fire_hero:{t:'올해의 소방관',sc:'fire',lk:'fireHero',d:'수많은 현장에서 모두를 무사히 구해냈다.\n"올해의 소방관" 상을 받는 날, 구조했던 고양이 보호자가 꽃다발을 들고 왔다.'},
+ fire_chief:{t:'119 안전센터 센터장',sc:'fire',lk:'fire',d:'믿음직한 팀을 이끄는 센터장이 됐다.\n센터 냉장고엔 늘 {n}가 사 둔 아이스크림이 가득하다.'},
+ fire_school:{t:'아이들의 영웅 소방관',sc:'school',lk:'fire',d:'{n}의 안전 교육을 들은 아이들이 커서 소방관이 되겠다고 한다.\n"119 송"은 이제 전국 초등학교에서 부른다.'},
+ pilot_captain:{t:'하늘을 나는 기장님',sc:'sky',lk:'pilotCap',d:'기장 승급! 오늘도 300명을 태우고 하늘을 난다.\n"기장 {n}입니다" 한마디에 승객들이 안심한다.'},
+ pilot_fun:{t:'기내 방송 스타 기장',sc:'sky',lk:'pilotCap',d:'재치 있는 기내 방송이 전 세계로 퍼졌다.\n{n} 기장 비행편만 골라 타는 승객들이 생겼다.'},
+ pilot_teach:{t:'비행 교관',sc:'sky',lk:'pilot',d:'수많은 후배 조종사를 키워냈다.\n"처음엔 다 그래"는 이제 {n}가 하는 말이다.'},
+ astro_moon:{t:'달에 발자국을 남기다',sc:'space',lk:'astro',d:'{n}의 발자국이 달에 찍혔다.\n어릴 적 동네 놀이터에서 올려다보던 그 달이다.'},
+ astro_tube:{t:'우주 먹방 스타',sc:'space',lk:'astro',d:'우주정거장에서 김 먹는 영상이 조회수 1억.\n전 세계 아이들의 장래희망을 바꿔 놓았다.'},
+ astro_station:{t:'우주정거장 베테랑',sc:'space',lk:'astro',d:'우주정거장 체류 기록을 세웠다.\n지구에 내려오면 중력이 어색해서 자꾸 컵을 놓친다.'},
+ racer_champ:{t:'레이싱 챔피언',sc:'track',lk:'racerWin',d:'시즌 챔피언! 포디움 맨 위에서 샴페인을 터뜨렸다.\n동네 카트장에 {n}의 기록이 아직 깨지지 않고 걸려 있다.'},
+ racer_boss:{t:'레이싱팀 대표',sc:'track',lk:'racer',d:'드라이버에서 엔지니어로, 이제는 팀 대표.\n{n}가 손본 차가 우승을 휩쓸고 있다.'},
+ racer_star:{t:'굿즈 판매 1위 드라이버',sc:'track',lk:'racer',d:'우승은 몇 번 없지만 굿즈는 리그 판매 1위.\n관중석 응원 깃발의 절반이 {n} 이름이다.'},
+ pro_champ:{t:'세계 챔피언 프로게이머',sc:'stage',lk:'proWin',d:'세계 대회 우승! 트로피를 들어 올렸다.\n{n}의 닉네임이 게임 속 칭호로 추가됐다.'},
+ pro_caster:{t:'은퇴 후 인기 해설위원',sc:'stage',lk:'proCast',d:'손목 때문에 일찍 은퇴했지만, 해설 데뷔 첫날부터 "귀에 쏙쏙 박힌다"는 극찬.\n지금은 결승전 해설석의 고정 멤버.'},
+ pro_b:{t:'전설의 2군',sc:'room',lk:'pro',d:'1군 무대는 몇 번 못 섰지만, 2군에서 키운 후배들이 다 스타가 됐다.\n팬들은 {n}를 "2군의 아버지"가 아니라 "2군의 대장님"이라 부른다.'},
+ wt_drama:{t:'드라마화 대박 웹툰 작가',sc:'room',lk:'wt',d:'{wt} 웹툰이 드라마로 만들어져 시청률 20%.\n사인회 줄이 건물 밖까지 이어졌다.'},
+ wt_hiatus:{t:'휴재 공지 장인',sc:'night',lk:'wtSleepy',d:'본편보다 휴재 공지 일러스트가 더 유명해졌다.\n결국 휴재 공지 모음집이 출간됐다. 베스트셀러다.'},
+ wt_master:{t:'무료 연재 10년차 장인',sc:'room',lk:'wt',d:'대박은 없었지만 10년 동안 한 주도 안 쉬었다.\n댓글 창은 10년째 같은 독자들의 단골 사랑방.'},
+ gosi_pass:{t:'9급 공무원 칼퇴 인생',sc:'office',lk:'gosiPass',d:'합격! 6시 땡 하면 퇴근한다.\n퇴근 후 취미 부자가 됐다. 요즘은 도자기를 굽는다.'},
+ gosi_star:{t:'노량진 1타 강사',sc:'school',lk:'gosiStar',d:'시험은 계속 아슬아슬하게 떨어졌지만, 가르치는 재능이 폭발했다.\n지금은 {n} 강의 들으면 붙는다는 소문의 1타 강사.'},
+ gosi_noryang:{t:'노량진 터줏대감',sc:'school',lk:'gosi',d:'시험 공부 7년, 노량진 맛집을 다 꿰고 있다.\n{n}가 만든 "노량진 컵밥 지도"는 수험생 필수템이 됐다.'},
+ zero_star:{t:'0표 클럽 출신 인플루언서',sc:'room',lk:'zero',d:'투표는 0표였지만 팔로워는 100만.\n"0표의 여유"가 유행어가 됐고, {n}는 지금 자기 이름을 건 채널을 운영한다.'},
+ zero_club:{t:'0표 클럽 브랜드 대표',sc:'shop',lk:'zero',d:'0표 출연자들과 차린 브랜드 "0표 클럽"이 대박.\n방송에서 얻은 건 연애가 아니라 평생 동업자들이었다.'},
+ zero_mc:{t:'예능 고정 MC',sc:'stage',lk:'zeroMc',d:'출연자에서 진행자로.\n이제 {n}가 다른 프로그램 출연자들을 소개한다. 진행이 제일 깔끔하다는 평.'},
+ food_line:{t:'줄 서는 {food}',sc:'shop',lk:'food',d:'오픈 전부터 줄이 선다. 웨이팅 2시간.\n"{n} 사장님 {food}"는 이제 동네 이름보다 유명하다.'},
+ food_pretty:{t:'사진 맛집 {food}',sc:'shop',lk:'food',d:'맛은 평범한데 인테리어가 너무 예쁘다.\n화보 촬영 장소로 대여해 주다가 그쪽이 본업이 됐다.'},
+ food_legend:{t:'단골만 아는 전설의 {food}',sc:'shop',lk:'food',d:'간판도 작고 홍보도 안 한다.\n그런데 단골들은 이사를 가도 여기까지 먹으러 온다.'},
+ tarot_star:{t:'예약 3개월 대기 타로 마스터',sc:'tent',lk:'tarot',d:'연예인들이 몰래 찾아오는 타로 마스터.\n예약은 석 달 대기, 비밀 유지는 철저하다.'},
+ tarot_tube:{t:'안 맞아서 유명한 타로 유튜버',sc:'tent',lk:'tarot',d:'점괘가 하나도 안 맞는데 너무 웃겨서 구독자 80만.\n댓글: "언니 점 보고 반대로 했더니 잘 풀림."'},
+ tarot_lotto:{t:'자기 로또만 못 맞히는 점쟁이',sc:'tent',lk:'tarot',d:'손님 운은 귀신같이 맞히는데 본인 로또는 20년째 꽝.\n오늘도 웃으며 로또를 산다.'},
+ fight_champ:{t:'격투기 챔피언',sc:'ring',lk:'fightWin',d:'챔피언 벨트를 허리에 감았다.\n고향 체육관에 {n}의 사진이 크게 걸렸다.'},
+ fight_mouth:{t:'입담으로 예능 대세',sc:'stage',lk:'fight',d:'경기보다 기자회견이 더 유명해졌다.\n지금은 예능 고정 출연만 다섯 개.'},
+ fight_gym:{t:'동네 체육관 관장님',sc:'ring',lk:'fight',d:'"{n} 짐"에는 오늘도 동네 아이들이 줄넘기를 하러 온다.\n관장님 구호가 동네 유행어가 됐다.'},
+ coach_best:{t:'베스트셀러 강사',sc:'stage',lk:'coach',d:'책이 50만 부 팔렸다.\n강연장 맨 앞줄엔 여전히 엄마가 앉아 있다.'},
+ coach_irony:{t:'늦잠 자는 갓생 강사',sc:'night',lk:'coach',d:'"5시 기상" 강사가 10시에 일어난다는 게 들켰다.\n그런데 늦잠 고백 영상이 강연 영상보다 더 떴다. 신간 제목은 "늦잠도 괜찮아".'},
+ coach_mom:{t:'엄마가 제일 큰 팬',sc:'stage',lk:'coach',d:'강연장은 늘 반쯤 비어 있다.\n하지만 맨 앞줄에서 엄마가 제일 크게 박수를 친다. 그거면 됐다.'},
+ farm_berry:{t:'딸기 농장 대박',sc:'farm',lk:'farm',d:'"{n} 딸기"는 백화점에서도 줄을 서서 산다.\n마을 최연소 이장 후보로 추천받았다.'},
+ farm_vlog:{t:'시골 브이로그 스타',sc:'farm',lk:'farm',d:'농사는 반쯤 망했지만 시골 일상 영상이 대박.\n구독자 50만, 마을 어르신들이 고정 출연진이다.'},
+ farm_cat:{t:'고양이 일곱 마리와 평화',sc:'farm',lk:'farmCat',d:'돈은 많이 못 벌었다.\n대신 툇마루에 고양이 일곱 마리가 나란히 누워 있다. 완벽한 오후.'},
+ nomad_writer:{t:'여행 작가',sc:'beach',lk:'nomad',d:'여행 에세이가 베스트셀러에 올랐다.\n다음 책 취재를 핑계로 오늘도 비행기에 탄다.'},
+ nomad_surf:{t:'발리 서핑샵 사장님',sc:'beach',lk:'nomadSurf',d:'바닷가 작은 서핑샵 사장님이 됐다.\n아침엔 파도, 저녁엔 노을. 피부는 까맣고 마음은 편하다.'},
+ nomad_home:{t:'엄마 찬스 귀국',sc:'home',lk:'nomad',d:'잔고 0원. 엄마가 보내준 비행기표로 귀국했다.\n공항에 마중 나온 엄마 손에 김치찌개 도시락이 들려 있었다. 여행 중 제일 맛있었다.'},
+ pet_star:{t:'{pet}가 나보다 유명함',sc:'out',lk:'pet',d:'{pet} 채널 구독자 200만.\n길에서 사람들이 {n}를 알아본다. "어? {pet} 보호자님!"'},
+ pet_salon:{t:'동네 애견 미용실 원장님',sc:'shop',lk:'pet',d:'"{pet}네 미용실"은 동네 강아지들의 사랑방.\n미용 끝난 강아지들이 다들 {n}한테 안 가려고 버틴다.'},
+ pet_family:{t:'강아지 셋, 행복 가득',sc:'out',lk:'pet',d:'{pet}에 이어 보호소 강아지 두 마리를 더 입양했다.\n산책 줄이 세 개. 매일 아침이 북적북적하다.'},
+ sci_nobel:{t:'노벨상 수상자',sc:'lab',lk:'sci',d:'스톡홀름 시상식 무대에 섰다.\n어릴 적 동네 도서관에 "{n}가 다니던 자리" 팻말이 붙었다.'},
+ sci_ig:{t:'이그노벨상 수상자',sc:'lab',lk:'sci',d:'"고양이와 상자의 상관관계" 연구로 이그노벨상을 받았다.\n수상 소감 중 고양이 울음소리를 흉내 내서 전 세계가 웃었다.'},
+ sci_patent:{t:'특허 200개의 발명가',sc:'lab',lk:'sci',d:'아무도 안 쓰는 특허가 199개.\n그런데 나머지 하나, "자동 고양이 간식 기계"가 대박이 났다.'},
+ hidden_calm:{t:'평범하게 행복하기 클리어',sc:'out',lk:'calm',d:'큰일은 하나도 없었다.\n그런데 돌아보니 매일이 꽤 좋았다. 제일 어렵다는 "평범하게 행복하기" 클리어.'},
+ hidden_luck:{t:'전생에 나라를 구함',sc:'gold',lk:'lucky',d:'{n}의 인생은 이상하게 잘 풀렸다.\n넘어지면 그 자리에 만 원이 떨어져 있었고, 늦잠 잔 날엔 회사가 쉬는 날이었다.\n알고 보니 전생에 나라를 구했다고 한다.'}
+,
+ teacher_principal:{t:'교장 선생님',sc:'school',lk:'teacher',d:'꼼꼼함으로 학교를 이끌어 교장 선생님이 됐다.\n조회 시간 훈화는 딱 1분. 아이들이 제일 좋아하는 교장 선생님.'},
+ teacher_tube:{t:'수업 영상 스타 선생님',sc:'school',lk:'teacher',d:'재밌는 수업 영상이 전국에 퍼졌다.\n다른 학교 아이들도 "{n} 쌤"을 안다.'},
+ teacher_love:{t:'제자들이 찾아오는 선생님',sc:'school',lk:'teacher',d:'스승의 날마다 교무실 앞에 제자들이 줄을 선다.\n그중 셋은 선생님이 됐다.'},
+ nurse_head:{t:'믿음직한 수간호사',sc:'hosp',lk:'nurse',d:'{n}가 수간호사가 된 뒤로 병동 이직률이 0이 됐다.\n후배들이 "우리 쌤"이라고 부른다.'},
+ nurse_er:{t:'응급실의 해결사',sc:'hosp',lk:'nurse',d:'어떤 상황에서도 침착한 응급실 베테랑.\n"{n} 선생님 계시면 안심"이 병원 공식 문구가 됐다.'},
+ nurse_care:{t:'환자들이 다시 찾는 간호사',sc:'hosp',lk:'nurse',d:'퇴원한 환자들이 안부 편지를 보낸다.\n병동 게시판이 감사 편지로 꽉 찼다.'},
+ bank_exec:{t:'은행 본부장',sc:'office',lk:'bank',d:'창구에서 시작해 본부장까지.\n회의실에서 제일 많이 하는 말: "고객 입장에서 다시 봅시다."'},
+ bank_hero:{t:'동네 지킴이 은행원',sc:'office',lk:'bank',d:'보이스피싱을 막은 횟수만 47번.\n동네 할머니들이 "우리 은행 {n}"이라고 부른다.'},
+ bank_calm:{t:'칼퇴 장인 은행원',sc:'office',lk:'bank',d:'4시 셔터가 내려가면 6시 정각에 퇴근.\n저녁엔 동네 배드민턴 클럽 에이스다.'},
+ hair_star:{t:'스타 헤어 디자이너',sc:'stage',lk:'hair',d:'시상식 레드카펫 헤어는 다 {n} 작품.\n예약은 6개월 대기.'},
+ hair_shop:{t:'동네 미용실 원장님',sc:'shop',lk:'hair',d:'"{n} 헤어"는 동네 사랑방.\n머리 하러 왔다가 수다 떨고, 귤 먹고 간다.'},
+ hair_master:{t:'가위 장인',sc:'shop',lk:'hair',d:'유행은 몰라도 손님 얼굴에 딱 맞는 머리는 안다.\n30년 단골이 손주까지 데려온다.'}
+};
+const TOTAL=Object.keys(END).length;
+
+/* ---------- 인생 후반전 ---------- */
+const EARLY={
+ fan:(s,p)=>(p.debt||0)>=5&&s.wealth<4?'fan_broke':null,
+ lotto:(s,p)=>(p.spend||0)>=5?'lotto_broke':null,
+ stream:(s,p)=>(p.risk||0)>=5||((p.risk||0)>=3&&s.tmp>=8)?'stream_drama':null,
+ yt:(s,p)=>(p.risk||0)>=5?'yt_scandal':null,
+ idol:(s,p)=>(p.scandal||0)>=3&&s.perform+s.cha>=50?'idol_scandal':null,
+ svc:(s,p)=>(p.fight||0)>=3?'svc_fight':null,
+ chae:(s,p)=>p.flee?'chae_fall':null
+};
+const LONG=['office','svc','chae','gosi','food','farm','pet','sci','fire','pilot','teacher','nurse','bank','hair','calm','coach','tarot','wt'];
+const OLD=[
+ {a:45,q:'마흔다섯. 건강검진 결과지를 받았다.',o:[['운동을 시작한다','동네 수영장 새벽반 회원이 됐다.',{active:2}],['새 취미를 찾는다','도자기 공방에 다니기 시작했다.',{hobby:2}],['맛있는 걸 먹으러 간다','인생은 짧고 떡볶이는 맛있다.',{calm:1}]]},
+ {a:55,q:'쉰다섯. 오랜만에 동창회에 나갔다.',o:[['친구들과 여행 계획을 세운다','단톡방 이름: "칠순까지 여행 가자"',{travel:2}],['후배들 고민 상담','"선배 덕분에 버텼어요" 문자가 왔다.',{mentor:2}],['노래방 2차까지','18번 노래로 기립박수를 받았다.',{active:1,hobby:1}]]},
+ {a:65,q:'예순다섯. {job} 일은 어떻게 할까?',o:[['평생 현역!','아직도 일하는 게 제일 재밌다.',{work:2}],['은퇴하고 버킷리스트','하고 싶던 걸 하나씩 지워간다.',{travel:1,hobby:1}],['후배들을 키운다','{n}의 이름을 딴 장학금이 생겼다.',{mentor:2}]]},
+ {a:80,q:'여든 살 생일. 촛불을 끄며 소원을 빈다.',o:[['세계 일주 한 번 더','배낭을 다시 꺼냈다.',{travel:2}],['동네 탁구 대회 우승','라켓을 새로 샀다.',{active:2}],['오늘처럼만 평온하게','창가에서 따뜻한 차를 마신다.',{calm:2}]]}
+];
+const EPI={
+ active:'여든의 {n}는 동네 탁구 대회 3연패 중. 아침마다 공원을 두 바퀴 뛴다.',
+ hobby:'여든의 {n}는 도자기 공방의 터줏대감. 다음 주에 첫 개인전을 연다.',
+ travel:'여든의 {n}는 동창들과 배낭여행 중. 이번 목적지는 아이슬란드.',
+ mentor:'여든의 {n}에게는 해마다 꽃다발과 편지가 한 아름 온다. 키운 후배가 백 명이 넘는다.',
+ work:'여든의 {n}는 아직 현역. "은퇴는 백 살에 할 거야"라고 한다.',
+ calm:'여든의 {n}는 볕 잘 드는 집에서 고양이와 낮잠을 잔다. 인생, 참 괜찮았다.'
+};
+/* ---------- 저장 ---------- */
+const KEY='rbox_endings_v1',SKEY='rbox_story_v1';
+const got=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+const stories=()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}};
+const save=(id,st)=>{try{const g=got();if(!g.includes(id)){g.push(id);localStorage.setItem(KEY,JSON.stringify(g))}const m=stories();m[id]=st;localStorage.setItem(SKEY,JSON.stringify(m))}catch(e){}};
+/* ---------- UI ---------- */
+const MAX=60;
+function stats(){
+ const el=$('#stats');
+ if(!S.name){el.innerHTML='<div class="meta">이름을 정하면 능력치가 표시돼요.</div>';$('#who').textContent='-';$('#age').textContent='';$('#sea').innerHTML='';return}
+ el.innerHTML=STATS.map(([k,l,kind])=>`<div class="st${kind?' k':''}"><span>${l}</span><span class="bar"><i style="width:${Math.min(100,S[k]/MAX*100)}%"></i></span><span>${S[k]}</span></div>`).join('')+
+ `<div class="st w"><span>피로</span><span class="bar"><i style="width:${Math.min(100,S.stress/15*100)}%"></i></span><span>${S.stress}</span></div>`+
+ `<div class="meta"><span>집안 <b>${WEALTH[S.wealth]}</b></span><span>용돈 <b>${S.money}만 원</b></span><span>운 <b>${S.luck>=80?'아주 좋음':S.luck>=55?'좋음':S.luck>=30?'보통':'글쎄'}</b></span>${S.trainee?'<span><b>연습생</b></span>':''}</div>`;
+ $('#who').textContent=S.name;$('#age').textContent=S.ending?'THE END':S.age>=1?S.age+'살':'0살';
+ $('#sea').innerHTML=S.age>=8&&S.age<=19&&!S.route?SN.map((n,i)=>`<i class="${i===S.se?'on':''}">${n}</i>`).join(''):'';
+}
+function show(html,choices,grid){
+ $('#box').innerHTML=html;
+ const ch=$('#ch');ch.className='ch'+(grid?' two':'');
+ ch.innerHTML=choices.map((c,i)=>`<button class="btn${c.main?' main':''}" data-i="${i}"${c.off?' disabled':''}><span>${c.l}</span>${c.s?`<small>${c.s}</small>`:''}</button>`).join('');
+ ch.querySelectorAll('.btn').forEach(b=>b.onclick=()=>choices[+b.dataset.i].on());
+ stats();
+}
+const chips=d=>{const e=Object.entries(d||{}).filter(([k,v])=>v&&LBL[k]&&k!=='tmp');return e.length?'<div class="chips">'+e.map(([k,v])=>`<span class="chip ${(k==='stress'?-v:v)>0?'up':'dn'}">${LBL[k]} ${v>0?'+':''}${v}</span>`).join('')+'</div>':''};
+function apply(d){for(const k in d){if(!(k in LBL))continue;S[k]=Math.max(0,(S[k]||0)+d[k]);if(k==='luck')S.luck=Math.min(100,S.luck)}}
+const log=s=>S.log.push(`${S.age}살${S.route||S.se<0?'':' '+SN[S.se]} · ${s}`);
+
+function title(){
+ S={};draw('out',LOOK.kid,0,0);
+ const n=got().length;
+ show(`<span class="tag">새 게임</span><h2>어떤 아이로 키울까?</h2><p>8살부터 19살까지 해마다 스케줄을 정하고, 그해의 계절 이벤트에 답해요.\n스무 살이 되면 능력치에 맞는 인생 루트를 고르고, 거기서 엔딩이 갈려요. 어떤 인생은 금방 끝나고, 어떤 인생은 여든 살까지 이어져요.</p>
+ <div class="name"><label for="nm">아이 이름</label><input id="nm" maxlength="8" value="하나"></div>`,
+ [{l:'키우기 시작',main:1,on:()=>birth(($('#nm').value||'하나').trim().slice(0,8)||'하나')},{l:'엔딩 도감',s:`${n} / ${TOTAL}`,on:dex}]);
+ $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#ch .btn').click()});
+}
+function birth(name){
+ let r=R()*100,w=0;while(r>=BORN[w].w){r-=BORN[w].w;w++}
+ const tr=pick(TRAITS);
+ S={name,age:0,se:-1,wealth:w,luck:10+Math.floor(R()*50),int:1,str:1,cha:1,men:2,otaku:0,game:0,create:0,social:1,perform:0,tmp:0,stress:0,money:[0,2,5,10,25,60][w],yt:'',used:[],log:[],trainee:0,univ:-1,q:[]};
+ apply(BORN[w].d);apply(tr[2]);
+ draw(BORN[w].sc,LOOK.baby,-1,0);
+ log(`${WEALTH[w]}에서 ${tr[0]}로 태어남`);
+ show(`<span class="tag">탄생 · ${WEALTH[w]}</span><h2>${esc(T('{n}의 인생이 시작됐다'))}</h2><p>${esc(T(BORN[w].t))}</p><p><b>${esc(tr[0])}</b>\n${esc(tr[1])}</p>${chips({...BORN[w].d,...tr[2]})}`,
+  [{l:'8살로 →',main:1,on:()=>{S.age=8;year()}},{l:'다시 태어나기',s:'집안·특성 다시 뽑기',on:()=>birth(name)}]);
+}
+function year(){
+ if(S.age>19)return routes();
+ S.se=-1;const allow=ALLOW[S.wealth]*4;S.money+=allow;
+ draw('out',kidLook(),stg(),0);
+ const prev=S.last||'';S.last='';
+ const acts=ACT.filter(a=>S.age>=a.a[0]&&S.age<=a.a[1]&&(!a.need||a.need(S)));
+ const stage=S.age<=12?'초등학생':S.age<=15?'중학생':'고등학생';
+ show(`<span class="tag">${S.age}살 · ${stage} · ${S.age-7} / 12</span>${prev}<p>${esc(T('{n}가 '+S.age+'살이 됐다.'))} 올해 용돈 ${allow}만 원.\n올해는 주로 뭘 하며 지낼까?</p>`,
+  acts.map(a=>({l:a.n,s:(a.cost>0?`-${a.cost*3}만`:a.cost<0?`+${-a.cost*3}만`:'무료')+(a.st>0?' · 피로↑':a.st<0?' · 피로↓':''),off:a.cost*3>S.money,on:()=>doAct(a)})),1);
+}
+function doAct(a){
+ const d={};for(const k in a.d)d[k]=a.d[k]*3;let m=pick(a.m),big=false;
+ if(S.stress>=10&&R()<.4){for(const k in d)d[k]=Math.floor(d[k]/2);m='피곤해서 집중이 잘 안 됐다…'}
+ else if(R()*100<8+S.luck/5){big=true;for(const k in d)if(d[k]>0)d[k]+=2;m=a.b}
+ d.money=-a.cost*3;d.stress=a.st*3;
+ apply(d);
+ log(`올해 스케줄: ${a.n}`);
+ const res=`<div class="prev"><p><b>${S.age}살 스케줄 · ${esc(a.n)}</b>\n<span class="${big?'big':''}">${esc(T(m))}</span></p>${chips(d)}</div>`;
+ // 올해 이벤트 고르기
+ const q=[];
+ if(MILE[S.age+'-0'])q.push([0,MILE[S.age+'-0']]);
+ if(S.stress>=12)q.push([1,SICK]);
+ const n=(q.length?0:1)+(R()<.5?1:0);
+ const seas=[0,1,2,3].sort(()=>R()-.5);
+ for(const se of seas){
+  if(q.filter(x=>x[1]!==MILE[S.age+'-0']&&x[1]!==SICK).length>=n)break;
+  const pool=EV.filter((v,i)=>!S.used.includes(i)&&S.age>=v.a[0]&&S.age<=v.a[1]&&(!v.s||v.s.includes(se)));
+  if(pool.length){const e=pick(pool);S.used.push(EV.indexOf(e));q.push([se,e])}
+ }
+ if(MILE[S.age+'-3'])q.push([3,MILE[S.age+'-3']]);
+ S.q=q.sort((x,y)=>x[0]-y[0]);
+ if(S.q.length)return event(res);
+ S.last=res;S.age++;year();
+}
+function event(res){
+ const [se,e]=S.q.shift();S.se=se;
+ draw(e.sc,kidLook(),stg(),se);
+ const t=typeof e.t==='function'?e.t():e.t;
+ show(`<span class="tag">${S.age}살 · ${SN[se]}</span>${res||''}<p>${esc(T(t))}</p>`,e.c.map(c=>({l:esc(c[0]),on:()=>result(c,t)})));
+}
+function result(c,t){
+ let d=c[1],m=c[2]||'',x=c[3]||{};
+ if(typeof d==='function'){const r=d();d=r.d;m=r.m;x=r.x||{}}
+ apply(d);Object.assign(S,x);
+ log(`${t.length>24?t.slice(0,22)+'…':t} → ${c[0]}`);
+ const more=S.q.length,last=S.age===19&&!more;
+ show(`<span class="tag">${S.age}살 · ${SN[S.se]}</span><p>${esc(T(m||pick(['{n}는 조금 자랐다.','하루하루가 쌓인다.','{n}만의 색이 진해진다.','어른들은 모르는 성장이 있었다.'])))}</p>${chips(d)}`,
+  [{l:more?`${SN[S.q[0][0]]}으로 →`:last?'스무 살이 되다 →':`${S.age+1}살로 →`,main:1,on:()=>{if(more)event('');else{S.age++;year()}}}]);
+}
+function routes(){
+ S.age=20;S.se=-1;draw('night',LOOK.adult20,2);
+ const prev=S.last||'';S.last='';
+ const list=ROUTES.map(r=>({r,ok:r.ok(S)}));
+ const open=list.filter(x=>x.ok).length;
+ show(`<span class="tag">스무 살</span>${prev}<h2>${esc(T('{n}의 인생은 어디로?'))}</h2><p>열린 길 ${open}개. 능력치를 한쪽으로 집중해서 키울수록 특별한 길이 열려요.</p>`,
+  list.map(({r,ok})=>({l:ok?r.n:r.hidden?'??? 히든 루트':'??? '+r.n,s:ok?(r.hidden?'히든!':LONG.includes(r.id)?'긴 인생':''):r.hidden?'조건 비밀':'조건: '+r.hint,off:!ok,main:ok&&r.hidden,on:()=>route(r)})).sort((a,b)=>a.off-b.off),1);
+}
+function route(r){
+ S.route=r;S.p={};S.old={};if(!S.yt)S.yt='브이로그';
+ draw(r.sc,LOOK[r.look],2);log(`${r.n} 루트 선택`);
+ const intro=r.id==='office'?['{n}는 작은 회사에 겨우 취업했다.\n출근, 퇴근, 월급, 반복.','{n}는 중견기업에 취업했다.\n출근, 퇴근, 월급, 반복.','{n}는 대기업 공채에 합격했다!\n출근, 퇴근, 월급, 반복.'][Math.max(0,S.univ)]:r.intro;
+ show(`<span class="tag">${r.n} 루트</span><h2>${esc(r.n)}</h2><p>${esc(T(intro))}</p>`,[{l:'계속 →',main:1,on:()=>rstep(0)}]);
+}
+function pickOpt(o,i,ev,isOld){
+ let m=o[1],ef=o[2]||{};if(typeof o[1]==='function'){const z=o[1]();m=z.m;ef=z.e}
+ const sd={},bag=isOld?S.old:S.p;
+ for(const k in ef){if(k==='x'){Object.assign(S,ef.x);continue}if(k in LBL)sd[k]=ef[k];else bag[k]=(bag[k]||0)+ef[k]}
+ apply(sd);
+ const q=T(ev.q);log(`${q.length>20?q.slice(0,18)+'…':q} → ${T(o[0])}`);
+ return [m,sd];
+}
+function rstep(i){
+ const r=S.route;
+ if(i>=r.ev.length){
+  const id=r.end(S,S.p);
+  if(LONG.includes(r.id))return oldIntro(id);
+  return ending(id);
+ }
+ const e=r.ev[i];S.age=e.a;
+ show(`<span class="tag">${r.n} · ${e.a}살</span><p>${esc(T(e.q))}</p>`,e.o.map(o=>({l:esc(T(o[0])),on:()=>{
+  const [m,sd]=pickOpt(o,i,e);
+  const early=EARLY[r.id]&&i+1<r.ev.length?EARLY[r.id](S,S.p):null;
+  show(`<span class="tag">${r.n} · ${e.a}살</span><p>${esc(T(m))}</p>${chips(sd)}`,[{l:early?'그런데… →':i+1<r.ev.length?'몇 년 후 →':'그리고… →',main:1,on:()=>early?ending(early):rstep(i+1)}]);
+ }})));
+}
+function oldIntro(id){
+ S.pend=id;draw('out',LOOK[S.route.look],2,2);
+ show(`<span class="tag">인생 후반전</span><h2>그리고 인생은 계속된다</h2><p>${esc(T('{n}의 '+S.route.n+' 생활도 어느덧 자리를 잡았다.\n이제 마흔다섯부터 여든까지, 인생 후반전.'))}</p>`,[{l:'계속 →',main:1,on:()=>ostep(0)}]);
+}
+function ostep(i){
+ if(i>=OLD.length){
+  const best=Object.entries(S.old).sort((a,b)=>b[1]-a[1])[0];
+  return ending(S.pend,EPI[best?best[0]:'calm']);
+ }
+ const e=OLD[i];S.age=e.a;S.job=S.route.n;
+ draw('out',LOOK[S.route.look],2,[1,2,0,3][i]);
+ show(`<span class="tag">인생 후반전 · ${e.a}살</span><p>${esc(T(e.q).replace('{job}',S.route.n))}</p>`,e.o.map(o=>({l:esc(T(o[0])),on:()=>{
+  const [m]=pickOpt(o,i,e,1);
+  show(`<span class="tag">인생 후반전 · ${e.a}살</span><p>${esc(T(m))}</p>`,[{l:i+1<OLD.length?'세월이 흘러 →':'그리고… →',main:1,on:()=>ostep(i+1)}]);
+ }})));
+}
+function ending(id,epi){
+ const e=END[id];S.ending=1;
+ draw(e.sc,LOOK[e.lk],2);
+ const d=T(typeof e.d==='function'?e.d(S):e.d)+(epi?'\n\n'+T(epi):'');
+ const ttl=T(e.t),tg=id.startsWith('hidden')?'히든 엔딩':'엔딩 · '+S.route.n;
+ save(id,{t:ttl,d,tag:tg,name:S.name,age:S.age,lk:e.lk,sc:e.sc,log:S.log.slice()});
+ const n=got().length,luckBtn=S.luck>=95&&id!=='hidden_luck';
+ show(`<span class="tag">${tg} · ${S.age}살</span><h2>${esc(ttl)}</h2><p>${esc(d)}</p><p style="color:var(--mute);font-size:14px;margin-top:12px">모은 엔딩 ${n} / ${TOTAL}</p>
+ <details><summary>${esc(T('{n}의 인생 기록'))} (${S.log.length})</summary><div class="log">${S.log.map(esc).join('<br>')}</div></details>`,
+  [...(luckBtn?[{l:'…잠깐, 뭔가 반짝인다!',s:'운 95 이상',main:1,on:()=>ending('hidden_luck')}]:[]),{l:'처음부터 다시 키우기',main:!luckBtn,on:title},{l:'엔딩 도감',s:`${n} / ${TOTAL}`,on:dex}]);
+}
+function dex(){
+ const g=got(),st=stories();
+ const grp=ROUTES.filter(r=>!r.hidden).map(r=>[r.id,r.n]).concat([['hidden','히든']]);
+ const html=grp.map(([id,n])=>Object.keys(END).filter(k=>k.startsWith(id+'_')).map(k=>g.includes(k)?`<button class="dx" data-k="${k}"><em>${n}</em>${esc(st[k]?st[k].t:END[k].t.replace(/\{(food|pet|wt|yt)\}/g,'○○'))}</button>`:`<div class="no"><em>${n}</em>???</div>`).join('')).join('');
+ show(`<span class="tag">엔딩 도감</span><h2>${g.length} / ${TOTAL}</h2><p style="font-size:14px;color:var(--mute)">본 엔딩을 누르면 내용과 인생 기록을 다시 볼 수 있어요.</p><div class="dex">${html}</div>`,[{l:'← 처음 화면',on:title}]);
+ document.querySelectorAll('.dx').forEach(b=>b.onclick=()=>replay(b.dataset.k));
+}
+function replay(k){
+ const s=stories()[k],e=END[k];
+ if(s)draw(s.sc,LOOK[s.lk],2);
+ const body=s?`<span class="tag">${esc(s.tag)} · ${s.age}살</span><h2>${esc(s.t)}</h2><p>${esc(s.d)}</p><details open><summary>${esc(s.name)}의 인생 기록 (${s.log.length})</summary><div class="log">${s.log.map(esc).join('<br>')}</div></details>`
+  :`<span class="tag">엔딩</span><h2>${esc(e.t)}</h2><p>이 엔딩은 기록이 저장되기 전에 본 엔딩이라 인생 기록이 없어요.</p>`;
+ show(body,[{l:'← 엔딩 도감',on:dex},{l:'처음 화면',on:title}]);
+}
+/* 초기화 · 처음으로 */
+const modal=$('#modal');
+$('#reset').onclick=()=>{modal.classList.add('on');$('#mNo').focus()};
+$('#mNo').onclick=()=>modal.classList.remove('on');
+$('#mYes').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}modal.classList.remove('on');title()};
+modal.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('on')});
+$('#home').onclick=title;
+title();
+}
+</script>
+</body>
+</html>
