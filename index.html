@@ -101,6 +101,46 @@ button,input{font:inherit;color:inherit}
  <div class="ch" id="ch"></div>
 </section>
 </main>
+<style>
+/* 모바일: 세로는 화면+스탯을 나란히, 가로는 좌우 배치 */
+@media (max-width:760px), (max-height:520px) and (orientation:landscape){
+ .top{padding:10px 12px 4px;gap:8px}
+ .top h1{font-size:22px;text-shadow:2px 2px 0 var(--ink)}
+ .top p{display:none}
+ .tools{margin-left:auto}.mini{min-height:36px;padding:4px 10px;font-size:13px}
+ .game{padding:6px 10px 24px;gap:10px}
+ .game>section:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px;align-items:stretch}
+ .shell{padding:5px;border-radius:10px;box-shadow:3px 3px 0 var(--ink);border-width:2px}
+ .bezel{padding:5px;border-width:2px;border-radius:6px}
+ .led{font-size:11px;margin-top:4px}.sea{display:none}
+ .stats{margin-top:0;padding:6px 8px;grid-template-columns:minmax(0,1fr);gap:1px;border-width:2px}
+ .st{grid-template-columns:2.4em minmax(0,1fr) 1.6em;font-size:11px;gap:4px}
+ .st .bar{height:7px;border-width:1px}
+ .stats .meta{font-size:10px;gap:2px 8px;padding-top:4px;margin-top:2px}
+ .talk{gap:10px}
+ .box{padding:12px 14px;min-height:0;box-shadow:3px 3px 0 var(--ink);border-width:2px}
+ .box .tag{font-size:12px;margin-bottom:6px}
+ .box h2{font-size:20px;margin-bottom:6px}
+ .box p{font-size:15px;margin-bottom:4px}
+ .prev{padding:6px 10px;margin-bottom:8px}.prev p{font-size:13px}
+ .chip{font-size:12px;padding:1px 6px}
+ .ch{gap:8px}.ch.two{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+ .btn{min-height:44px;padding:8px 12px;font-size:15px;box-shadow:3px 3px 0 var(--ink);border-width:2px}
+ .btn small{font-size:11px}
+ .log{max-height:160px}
+ .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 8px;align-content:start}
+ .st{grid-template-columns:2.2em minmax(0,1fr) 1.4em}
+ .ch.two .btn{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+ .ch.two .btn small{text-align:left}
+}
+@media (max-height:520px) and (orientation:landscape){
+ .game{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}
+ .game>section:first-child{position:sticky;top:6px}
+ .ch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .ch.two{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .prev .chips{display:inline-flex;margin:4px 0 0}
+}
+</style>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box"><span class="tag">초기화</span><h2 id="mt">정말 처음부터?</h2><p>모은 엔딩 도감과 진행 중인 게임이 모두 지워져요.</p><div class="ch"><button class="btn" id="mNo">취소</button><button class="btn main" id="mYes">초기화</button></div></div></div>
 
 <script>
