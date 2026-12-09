@@ -417,7 +417,7 @@ const kidSay=()=>{const k=KID[S.pers||'밝음'];return S.stress>=9?pick(k.tired)
 const DREAM={
  star:{n:'연예인',r:['idol','zero','yt','stream','coach','fan']},
  sci:{n:'과학자',r:['sci','astro','pilot','gosi','pro']},
- rich:{n:'부자',r:['lotto','chae','bank','food','office']},
+ rich:{n:'부자',r:['lotto','chae','bank','food']},
  help:{n:'사람을 돕는 어른',r:['fire','nurse','teacher','pet','svc','farm']},
  free:{n:'자유로운 사람',r:['nomad','tarot','wt','hair','fight','racer','calm']}
 };
@@ -946,14 +946,16 @@ function routes(){
  const list=ROUTES.map(r=>({r,ok:r.ok(S)}));
  const open=list.filter(x=>x.ok).length;
  show(`<span class="tag">스무 살</span>${prev}<h2>${esc(T('{n}의 인생은 어디로?'))}</h2><p>열린 길 ${open}개. 능력치를 한쪽으로 집중해서 키울수록 특별한 길이 열려요.</p><p class="say">${esc(T(advice(list)))}</p>`,
-  list.map(({r,ok})=>({l:ok?r.n:r.hidden?'??? 히든 루트':'??? '+r.n,s:ok?(r.hidden?'히든!':LONG.includes(r.id)?'긴 인생':''):r.hidden?'조건 비밀':'조건: '+r.hint,off:!ok,main:ok&&r.hidden,on:()=>route(r)})).sort((a,b)=>a.off-b.off),1);
+  list.map(({r,ok})=>({l:ok?r.n:'???',s:ok?(r.hidden?'히든!':LONG.includes(r.id)?'긴 인생':''):r.hidden?'히든 · 조건 비밀':'조건: '+r.hint,off:!ok,main:ok&&r.hidden,on:()=>route(r)})).sort((a,b)=>a.off-b.off),1);
 }
 function advice(list){
- const ok=list.filter(x=>x.ok&&!x.r.hidden).map(x=>x.r),dr=S.dream&&ok.find(r=>DREAM[S.dream].r.includes(r.id));
+ const NOJOB=['lotto','fan','calm'];
+ const ok=list.filter(x=>x.ok&&!x.r.hidden&&!NOJOB.includes(x.r.id)).map(x=>x.r),dr=S.dream&&DREAM[S.dream].r.map(id=>ok.find(r=>r.id===id)).find(Boolean);
  const sp=ok.filter(r=>r.id!=='office');const pickR=dr||sp[0]||ok[0];
- if(S.fam<35)return `아빠: "…네가 고른 길이면 아빠는 말 안 할게. 그래도 밥은 먹고 다녀."`;
- if(dr)return `엄마: "열 살 때 ${DREAM[S.dream].n} 되고 싶다고 했잖아. ${pickR.n}, 해볼 만하지 않아?"`;
- return `엄마: "엄마 눈엔 {n}한테 ${pickR.n}가 잘 어울릴 것 같아. 그래도 결정은 네가 해."`;
+ const lotto=list.some(x=>x.ok&&x.r.id==='lotto')?'\n엄마: "근데 너 요즘 꿈자리가 좋다며? 복권이라도 한 장 사 봐."':'';
+ if(S.fam<35)return `아빠: "…네가 고른 길이면 아빠는 말 안 할게. 그래도 밥은 먹고 다녀."`+lotto;
+ if(dr)return `엄마: "열 살 때 ${DREAM[S.dream].n} 되고 싶다고 했잖아. ${jo(pickR.n,'이')} 딱이지 않아?"`+lotto;
+ return `엄마: "엄마 눈엔 {n}한테 ${jo(pickR.n,'이')} 잘 어울릴 것 같아. 그래도 결정은 네가 해."`+lotto;
 }
 function people(){
  const L=[];
