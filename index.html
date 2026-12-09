@@ -1029,7 +1029,7 @@ function ending(id,epi){
 function dex(){
  const g=got(),st=stories();
  const grp=ROUTES.filter(r=>!r.hidden).map(r=>[r.id,r.n]).concat([['hidden','히든']]);
- const html=grp.map(([id,n])=>Object.keys(END).filter(k=>k.startsWith(id+'_')).map(k=>g.includes(k)?`<button class="dx" data-k="${k}"><em>${n}</em>${esc(st[k]?st[k].t:END[k].t.replace(/\{(food|pet|wt|yt)\}/g,'○○'))}</button>`:`<div class="no"><em>${n}</em>???</div>`).join('')).join('');
+ const html=grp.map(([id,n])=>Object.keys(END).filter(k=>k.startsWith(id+'_')).map(k=>g.includes(k)?`<button class="dx" data-k="${k}"><em>${n}</em>${esc(st[k]?st[k].t:END[k].t.replace(/\{(food|pet|wt|yt)\}/g,'○○'))}</button>`:`<div class="no"><em>???</em>???</div>`).join('')).join('');
  show(`<span class="tag">엔딩 도감</span><h2>${g.length} / ${TOTAL}</h2><p style="font-size:14px;color:var(--mute)">본 엔딩을 누르면 내용과 인생 기록을 다시 볼 수 있어요.</p><div class="dex">${html}</div>`,[{l:'← 처음 화면',on:title}]);
  document.querySelectorAll('.dx').forEach(b=>b.onclick=()=>replay(b.dataset.k));
 }
